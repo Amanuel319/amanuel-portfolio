@@ -6,6 +6,7 @@ export const portfolio = {
   linkedinUrl: 'https://www.linkedin.com/in/amanuel-gebrie',
   instagramUrl: 'https://www.instagram.com/amani_gebre/',
   telegramUrl: 'https://t.me/abel1616',
+  twitterUrl: 'https://x.com/AmaniGebre',
   cvUrl: null,
   projects: [
     {

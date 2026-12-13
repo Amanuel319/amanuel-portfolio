@@ -195,6 +195,8 @@ function App() {
                 <PlaceholderLink icon={Code2} label="GitHub" href={portfolio.githubUrl} />
                 <span className="social-separator" />
                 <PlaceholderLink icon={ExternalLink} label="LinkedIn" href={portfolio.linkedinUrl} />
+                <span className="social-separator" />
+                <PlaceholderLink icon={X} label="Twitter" href={portfolio.twitterUrl} />
               </div>
             </motion.div>
           </div>
@@ -329,7 +331,7 @@ function App() {
             <p>I’m open to opportunities, collaborations, and conversations about building for the web. My inbox is always open.</p>
             <div className="contact-details">
               <div><span>EMAIL</span>{portfolio.emails.map((email) => <a className="contact-detail-link" href={`mailto:${email}`} key={email}>{email}</a>)}<a className="contact-detail-link" href={`tel:${portfolio.phone}`}>{portfolio.phone}</a></div>
-              <div><span>FIND ME ON</span><div className="contact-socials"><PlaceholderLink icon={Code2} label="GitHub" href={portfolio.githubUrl} /><PlaceholderLink icon={ExternalLink} label="LinkedIn" href={portfolio.linkedinUrl} /><PlaceholderLink icon={Camera} label="Instagram" href={portfolio.instagramUrl} /><PlaceholderLink icon={Send} label="Telegram" href={portfolio.telegramUrl} /></div></div>
+              <div><span>FIND ME ON</span><div className="contact-socials"><PlaceholderLink icon={Code2} label="GitHub" href={portfolio.githubUrl} /><PlaceholderLink icon={ExternalLink} label="LinkedIn" href={portfolio.linkedinUrl} /><PlaceholderLink icon={Camera} label="Instagram" href={portfolio.instagramUrl} /><PlaceholderLink icon={Send} label="Telegram" href={portfolio.telegramUrl} /><PlaceholderLink icon={X} label="Twitter" href={portfolio.twitterUrl} /></div></div>
             </div>
           </div>
           <form className="contact-form" onSubmit={handleContactSubmit}>
