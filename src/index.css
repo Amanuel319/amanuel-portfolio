@@ -842,3 +842,75 @@ body::before {
   .social-watermark > strong { font-size: 8px; }
   .contact { padding-bottom: 95px; }
 }
+
+:root {
+  color: #f3f1fa;
+  background: #0b0a10;
+  --bg: #0b0a10;
+  --panel: #121119;
+  --line: rgba(235, 230, 255, .1);
+  --text: #f3f1fa;
+  --muted: #b7aebc;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(87, 30, 66, .16), transparent 49%),
+    linear-gradient(180deg, #0b0a10 0%, #0c0a11 52%, #0b0a10 100%);
+}
+
+body::before {
+  opacity: .8;
+  background-image:
+    linear-gradient(rgba(255,255,255,.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+.main-nav {
+  border-color: rgba(235, 230, 255, .1);
+  background: rgba(18, 16, 25, .83);
+  box-shadow: 0 8px 35px rgba(0, 0, 0, .3), 0 0 32px rgba(215, 19, 93, .08);
+}
+.main-nav.nav-open { background: rgba(18, 16, 25, .97); }
+
+.portrait-card {
+  border-color: rgba(211,199,255,.23);
+  background: linear-gradient(147deg, rgba(47,40,65,.93), rgba(18,16,25,.96) 55%);
+  box-shadow: 0 30px 90px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.05);
+}
+.portrait-art { background: #24202c; }
+.portrait-art::after { background: linear-gradient(transparent 62%, rgba(18,15,25,.48)); }
+
+.float-chip {
+  border-color: rgba(226,219,245,.13);
+  background: rgba(23,21,32,.9);
+}
+.skill-card, .service-card, .contact-form {
+  border-color: rgba(235, 230, 255, .1);
+  background: linear-gradient(145deg, rgba(24,22,32,.92), rgba(15,14,20,.9));
+}
+.skill-card:hover, .service-card:hover { border-color: rgba(255, 97, 152, .38); }
+.project-card {
+  border-color: rgba(235, 230, 255, .1);
+  background: linear-gradient(110deg, rgba(19,18,26,.95), rgba(15,14,20,.93));
+}
+.project-preview { background-color: #121019; }
+.journey-aside {
+  border-color: rgba(180,157,236,.17);
+  background: radial-gradient(ellipse at 85% 5%,rgba(142,110,211,.13),transparent 50%), linear-gradient(145deg,#181520,#100f15);
+}
+.timeline-marker { background: #100e17; }
+.featured-milestone .timeline-marker { background: #241a37; }
+.site-footer {
+  border-color: rgba(235, 230, 255, .1);
+  background: rgba(12,11,16,.88);
+}
+
+@media (max-width: 650px) {
+  .main-nav {
+    border-color: rgba(235, 230, 255, .12);
+    background: rgba(18, 16, 25, .98);
+  }
+}

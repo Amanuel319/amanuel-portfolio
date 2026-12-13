@@ -210,7 +210,6 @@ function App() {
               <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
             </div>
             <div className="float-chip chip-code"><Code2 size={15} /> <span>Building with purpose</span></div>
-            <div className="float-chip chip-year"><Sparkles size={15} /><span>Class of <b>2028</b></span></div>
             <span className="visual-index">01 — 04</span>
           </motion.div>
           <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={15} /></a>
@@ -229,9 +228,8 @@ function App() {
             </motion.div>
           </div>
           <div className="about-stats">
-            <div><span className="stat-number">3.61</span><span className="stat-label">CURRENT GPA</span></div>
-            <div><span className="stat-number">2025</span><span className="stat-label">HACKATHON AWARD</span></div>
-            <div><span className="stat-number">’28</span><span className="stat-label">EXPECTED GRADUATION</span></div>
+            <div><span className="stat-number">2nd</span><span className="stat-label">PLACE / CURSOR AI</span></div>
+            <div><span className="stat-number">2025</span><span className="stat-label">BAHIR DAR HACKATHON</span></div>
             <div className="stat-note"><span className="stat-star">✳</span> Always learning.<br />Always building.</div>
           </div>
         </section>
@@ -314,10 +312,9 @@ function App() {
               </motion.article>
               <motion.article className="timeline-item" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
                 <span className="timeline-marker"><span /></span>
-                <div className="timeline-date">2024 — 2028 <span>· EDUCATION</span></div>
+                <div className="timeline-date">EDUCATION</div>
                 <h3>Software Engineering</h3>
                 <p>Bachelor’s degree at Bahir Dar University. Building a strong foundation in engineering and learning through projects.</p>
-                <div className="education-detail"><span>EXPECTED GRADUATION</span><b>2028</b><i /> <span>GPA</span><b>3.61</b></div>
               </motion.article>
               <div className="timeline-item timeline-future"><span className="timeline-marker"><ArrowDown size={14} /></span><div className="timeline-date">NEXT UP <span>· IN PROGRESS</span></div><h3>More good things ahead.</h3><p>Growing my craft, building useful products, and staying open to new opportunities.</p></div>
             </div>
