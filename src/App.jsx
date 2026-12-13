@@ -61,50 +61,68 @@ function PlaceholderLink({ icon: Icon, label, href }) {
 }
 
 function ProjectPreview({ project }) {
+  const [screenshotLoaded, setScreenshotLoaded] = useState(false)
+  const [screenshotFailed, setScreenshotFailed] = useState(false)
+  const screenshotUrl = project.liveUrl
+    ? `https://image.thum.io/get/width/1000/crop/650/noanimate/wait/3/${project.liveUrl}`
+    : null
+
   return (
-    <div className={`project-preview project-preview-${project.previewType}`} aria-hidden="true">
-      <div className="preview-topbar">
-        <span className="preview-brand">{project.previewType === 'cafe' ? 'heaven.' : project.previewType === 'stream' ? 'NETFLIX' : project.previewType === 'search' ? 'CINÉ' : project.previewType === 'store' ? 'amazon' : 'APPLE'}<i /></span>
-        <div className="preview-toplinks"><span /><span /><span /></div>
-        <span className="preview-avatar">{project.previewType === 'cafe' ? 'A' : project.previewType === 'stream' ? '▶' : '✦'}</span>
-      </div>
-      {project.previewType === 'cafe' ? (
-        <div className="cafe-preview">
-          <div className="cafe-sidebar"><b>H</b><span /><span /><span /><span /></div>
-          <div className="cafe-content">
-            <div className="cafe-welcome"><small>MONDAY, 09:41 AM</small><b>Your cafe,<br />in good hands.</b><i /></div>
-            <div className="cafe-stats"><span><small>ORDERS TODAY</small><b>128 <em>↗ 12%</em></b></span><span><small>REVENUE</small><b>$2,840</b></span></div>
-            <div className="cafe-chart"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-          </div>
-        </div>
-      ) : project.previewType === 'stream' ? (
-        <div className="stream-preview">
-          <div className="stream-nav"><b>NETFLIX</b><span>Home　 Series　 Films　 My List</span></div>
-          <div className="stream-hero"><small>FEATURED TODAY</small><strong>THE<br />LAST<br />FRONTIER</strong><span>✦　Trending #1 this week</span><i>▶ &nbsp; Play</i></div>
-          <div className="stream-row"><b>Trending now</b><div>{['01', '02', '03', '04', '05'].map((n) => <span key={n}>{n}</span>)}</div></div>
-        </div>
-      ) : (
-        <div className={`generic-preview generic-preview-${project.previewType}`}>
-          {project.previewType === 'search' ? (
-            <>
-              <div className="generic-search"><span>⌕</span> Search movies and series...</div>
-              <div className="generic-section-label">POPULAR THIS WEEK <span>VIEW ALL ↗</span></div>
-              <div className="generic-poster-row">{['NIGHT', 'ORBIT', 'AFTER', 'NORTH'].map((title, posterIndex) => <div className={`generic-poster poster-${posterIndex + 1}`} key={title}><b>{title}</b><small>FILM · 2025</small></div>)}</div>
-            </>
-          ) : project.previewType === 'store' ? (
-            <>
-              <div className="generic-banner"><small>EVERYDAY FINDS, MADE EASY</small><b>Find your<br />next favorite.</b><i>Shop now　→</i></div>
-              <div className="generic-section-label">POPULAR PICKS <span>SEE MORE ↗</span></div>
-              <div className="generic-product-row"><i /><i /><i /><i /></div>
-            </>
-          ) : (
-            <>
-              <div className="generic-product-hero"><small>BUILT FOR WHAT’S NEXT</small><b>Make room<br />for wonder.</b><span>Explore the latest →</span><i /></div>
-              <div className="generic-product-links"><span>Mac</span><span>iPhone</span><span>iPad</span><span>Watch</span></div>
-            </>
-          )}
-        </div>
+    <div className={`project-preview project-preview-${project.previewType} ${screenshotLoaded ? 'has-screenshot' : ''}`}>
+      {screenshotUrl && !screenshotFailed && (
+        <img
+          className="live-site-screenshot"
+          src={screenshotUrl}
+          alt={`Screenshot of the ${project.name} live demo`}
+          loading="lazy"
+          onLoad={() => setScreenshotLoaded(true)}
+          onError={() => setScreenshotFailed(true)}
+        />
       )}
+      <div className={`project-preview-art ${screenshotLoaded ? 'preview-art-hidden' : ''}`} aria-hidden="true">
+        <div className="preview-topbar">
+          <span className="preview-brand">{project.previewType === 'cafe' ? 'heaven.' : project.previewType === 'stream' ? 'NETFLIX' : project.previewType === 'search' ? 'CINÉ' : project.previewType === 'store' ? 'amazon' : 'APPLE'}<i /></span>
+          <div className="preview-toplinks"><span /><span /><span /></div>
+          <span className="preview-avatar">{project.previewType === 'cafe' ? 'A' : project.previewType === 'stream' ? '▶' : '✦'}</span>
+        </div>
+        {project.previewType === 'cafe' ? (
+          <div className="cafe-preview">
+            <div className="cafe-sidebar"><b>H</b><span /><span /><span /><span /></div>
+            <div className="cafe-content">
+              <div className="cafe-welcome"><small>MONDAY, 09:41 AM</small><b>Your cafe,<br />in good hands.</b><i /></div>
+              <div className="cafe-stats"><span><small>ORDERS TODAY</small><b>128 <em>↗ 12%</em></b></span><span><small>REVENUE</small><b>$2,840</b></span></div>
+              <div className="cafe-chart"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            </div>
+          </div>
+        ) : project.previewType === 'stream' ? (
+          <div className="stream-preview">
+            <div className="stream-nav"><b>NETFLIX</b><span>Home　 Series　 Films　 My List</span></div>
+            <div className="stream-hero"><small>FEATURED TODAY</small><strong>THE<br />LAST<br />FRONTIER</strong><span>✦　Trending #1 this week</span><i>▶ &nbsp; Play</i></div>
+            <div className="stream-row"><b>Trending now</b><div>{['01', '02', '03', '04', '05'].map((n) => <span key={n}>{n}</span>)}</div></div>
+          </div>
+          ) : (
+          <div className={`generic-preview generic-preview-${project.previewType}`}>
+            {project.previewType === 'search' ? (
+              <>
+                <div className="generic-search"><span>⌕</span> Search movies and series...</div>
+                <div className="generic-section-label">POPULAR THIS WEEK <span>VIEW ALL ↗</span></div>
+                <div className="generic-poster-row">{['NIGHT', 'ORBIT', 'AFTER', 'NORTH'].map((title, posterIndex) => <div className={`generic-poster poster-${posterIndex + 1}`} key={title}><b>{title}</b><small>FILM · 2025</small></div>)}</div>
+              </>
+            ) : project.previewType === 'store' ? (
+              <>
+                <div className="generic-banner"><small>EVERYDAY FINDS, MADE EASY</small><b>Find your<br />next favorite.</b><i>Shop now　→</i></div>
+                <div className="generic-section-label">POPULAR PICKS <span>SEE MORE ↗</span></div>
+                <div className="generic-product-row"><i /><i /><i /><i /></div>
+              </>
+            ) : (
+              <>
+                <div className="generic-product-hero"><small>BUILT FOR WHAT’S NEXT</small><b>Make room<br />for wonder.</b><span>Explore the latest →</span><i /></div>
+                <div className="generic-product-links"><span>Mac</span><span>iPhone</span><span>iPad</span><span>Watch</span></div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
       <span className="preview-label">{project.type}</span>
     </div>
   )

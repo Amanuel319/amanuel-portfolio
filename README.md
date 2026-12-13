@@ -18,5 +18,6 @@ Create a production build with `npm run build`.
 - Add a CV file and set `cvUrl` in `src/data/portfolio.js` to enable the download buttons.
 - Replace `public/images/amanuel-profile.jpg` to update the hero portrait.
 - The contact form opens the visitor's email application addressed to both emails in `src/data/portfolio.js`.
+- Live project thumbnails are rendered by the external thum.io screenshot service from each project's `liveUrl`; custom previews remain as a fallback if a screenshot cannot load.
 
 The CV and source-code links remain placeholders until those files and repository URLs are supplied.
