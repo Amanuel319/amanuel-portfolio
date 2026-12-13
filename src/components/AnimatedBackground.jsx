@@ -27,7 +27,7 @@ function AnimatedBackground() {
 
     if (!background || reducedMotion.matches || !finePointer.matches) return undefined
 
-    const particleElements = [...background.querySelectorAll('.animated-particle')]
+    const parallaxElements = [...background.querySelectorAll('.animated-parallax')]
     let frame = 0
     let pointerX = 0
     let pointerY = 0
@@ -49,19 +49,19 @@ function AnimatedBackground() {
         background.style.setProperty('--spotlight-y', `${pointerY}px`)
         background.style.setProperty('--spotlight-opacity', '1')
 
-        particleElements.forEach((particle) => {
-          const depth = Number(particle.dataset.depth)
-          particle.style.setProperty('--particle-dx', `${x * 22 * depth}px`)
-          particle.style.setProperty('--particle-dy', `${y * 16 * depth}px`)
+        parallaxElements.forEach((element) => {
+          const depth = Number(element.dataset.depth)
+          element.style.setProperty('--parallax-x', `${x * 32 * depth}px`)
+          element.style.setProperty('--parallax-y', `${y * 24 * depth}px`)
         })
       })
     }
 
     function hidePointer() {
       background.style.setProperty('--spotlight-opacity', '0')
-      particleElements.forEach((particle) => {
-        particle.style.setProperty('--particle-dx', '0px')
-        particle.style.setProperty('--particle-dy', '0px')
+      parallaxElements.forEach((element) => {
+        element.style.setProperty('--parallax-x', '0px')
+        element.style.setProperty('--parallax-y', '0px')
       })
     }
 
@@ -84,13 +84,21 @@ function AnimatedBackground() {
   return (
     <div className="animated-background" ref={backgroundRef} aria-hidden="true">
       <div className="animated-background__wash" />
-      <div className="animated-orb animated-orb-one" />
-      <div className="animated-orb animated-orb-two" />
-      <div className="animated-orb animated-orb-three" />
+      <div className="animated-waves">
+        <div className="animated-wave animated-wave-one" />
+        <div className="animated-wave animated-wave-two" />
+      </div>
+      <div className="animated-beams" aria-hidden="true">
+        <div className="animated-beam animated-beam-one" />
+        <div className="animated-beam animated-beam-two" />
+      </div>
+      <div className="animated-orb animated-orb-one animated-parallax" data-depth="0.35" />
+      <div className="animated-orb animated-orb-two animated-parallax" data-depth="0.7" />
+      <div className="animated-orb animated-orb-three animated-parallax" data-depth="0.5" />
       <div className="animated-particles">
         {particles.map((particle, index) => (
           <i
-            className="animated-particle"
+            className="animated-particle animated-parallax"
             data-depth={particle.depth}
             key={index}
             style={{
