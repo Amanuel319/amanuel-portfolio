@@ -133,7 +133,13 @@ function App() {
   const [roleIndex, setRoleIndex] = useState(0)
   const [formSent, setFormSent] = useState(false)
   const roles = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
-  const navItems = ['About', 'Skills', 'Projects', 'Journey', 'Contact']
+  const navItems = [
+    { label: 'Home', id: 'home', icon: Sparkles },
+    { label: 'About', id: 'about', icon: Monitor },
+    { label: 'Projects', id: 'projects', icon: Code2 },
+    { label: 'Services', id: 'services', icon: Database },
+    { label: 'Contact', id: 'contact', icon: Send },
+  ]
 
   useEffect(() => {
     const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
@@ -154,17 +160,21 @@ function App() {
     <>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
+      <a className="social-watermark" href={portfolio.instagramUrl} target="_blank" rel="noreferrer" aria-label="Visit Amanuel on Instagram, @amani_gebre">
+        <Camera size={24} aria-hidden="true" />
+        <span>INSTAGRAM</span>
+        <strong>@AMANI_GEBRE</strong>
+      </a>
       <header className="site-header">
-        <a className="wordmark" href="#home" aria-label="Amanuel Gebrie Tamir, home">
-          <span className="wordmark-mark">a<span>.</span></span>
-          <span className="wordmark-name">Amanuel <b>Gebrie</b></span>
-        </a>
         <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
         <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
-          {navItems.map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
-          <CVLink />
+          {navItems.map(({ label, id, icon: Icon }, index) => (
+            <a className={index === 0 ? 'nav-home' : ''} key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+              <Icon size={13} aria-hidden="true" />{label}
+            </a>
+          ))}
         </nav>
       </header>
 
@@ -264,6 +274,33 @@ function App() {
           <div className="projects-footer"><span>MORE PROJECTS IN PROGRESS</span><span className="projects-footer-line" /><Sparkles size={15} /></div>
         </section>
 
+        <section className="services section-wrap section-block" id="services">
+          <SectionHeading eyebrow="WHAT I CAN HELP WITH" note="Creative thinking and code, from the first sketch to the final details.">Services &amp; strengths<span className="heading-period">.</span></SectionHeading>
+          <div className="services-grid">
+            <motion.article className="service-card" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
+              <span className="service-icon"><Code2 size={22} /></span>
+              <p className="service-number">01 / BUILD</p>
+              <h3>Web development</h3>
+              <p>I build useful web applications with React, JavaScript, and modern web technologies, with care for both the interface and what powers it.</p>
+              <div className="service-tags"><span>React</span><span>JavaScript</span><span>Node.js</span></div>
+            </motion.article>
+            <motion.article className="service-card" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} transition={{ delay: 0.08 }}>
+              <span className="service-icon"><Database size={22} /></span>
+              <p className="service-number">02 / CONNECT</p>
+              <h3>Full-stack features</h3>
+              <p>I connect frontend experiences to backend services and databases, building practical flows with APIs, Express, and PostgreSQL.</p>
+              <div className="service-tags"><span>REST APIs</span><span>Express</span><span>SQL</span></div>
+            </motion.article>
+            <motion.article className="service-card" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} transition={{ delay: 0.16 }}>
+              <span className="service-icon"><Monitor size={22} /></span>
+              <p className="service-number">03 / REFINE</p>
+              <h3>Responsive interfaces</h3>
+              <p>I create clear, responsive layouts that feel considered on desktop and mobile, with accessible details and straightforward interactions.</p>
+              <div className="service-tags"><span>CSS</span><span>Responsive design</span><span>Accessibility</span></div>
+            </motion.article>
+          </div>
+        </section>
+
         <section className="journey section-wrap section-block" id="journey">
           <SectionHeading eyebrow="THE JOURNEY SO FAR" note="Learning never really has a finish line.">Milestones & momentum<span className="heading-period">.</span></SectionHeading>
           <div className="journey-layout">
@@ -318,7 +355,7 @@ function App() {
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><a className="wordmark" href="#home"><span className="wordmark-mark">a<span>.</span></span><span className="wordmark-name">Amanuel <b>Gebrie</b></span></a><p>Software engineering student, full-stack developer, and enthusiastic maker of useful things.</p></div>
-          <div className="footer-nav"><span>EXPLORE</span>{navItems.map((item) => <a key={item} href={`#${item.toLowerCase()}`}>{item}</a>)}</div>
+          <div className="footer-nav"><span>EXPLORE</span>{navItems.map(({ label, id }) => <a key={id} href={`#${id}`}>{label}</a>)}<a href="#skills">Skills</a><a href="#journey">Journey</a></div>
           <a href="#home" className="back-top">BACK TO TOP <span><ArrowUp size={16} /></span></a>
         </div>
         <div className="footer-bottom section-wrap"><span>© {CURRENT_YEAR} {portfolio.name}. MADE WITH INTENTION.</span><span>DESIGNED & BUILT BY AMANUEL <span className="footer-spark">✳</span></span></div>
