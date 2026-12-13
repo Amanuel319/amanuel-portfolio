@@ -907,10 +907,18 @@ body::before {
   border-color: rgba(235, 230, 255, .1);
   background: rgba(12,11,16,.88);
 }
+.ambient-two { right: 0; }
 
 @media (max-width: 650px) {
   .main-nav {
     border-color: rgba(235, 230, 255, .12);
     background: rgba(18, 16, 25, .98);
   }
+  .ambient { display: none; }
+  .hero { overflow-x: clip; }
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
 }
