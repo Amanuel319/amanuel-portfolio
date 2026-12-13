@@ -1456,16 +1456,16 @@ main, .site-footer { position: relative; z-index: 1; }
 
 .animated-spotlight {
   position: absolute;
-  top: var(--spotlight-y);
-  left: var(--spotlight-x);
+  top: 0;
+  left: 0;
   width: min(620px, 74vw);
   aspect-ratio: 1;
   border-radius: 50%;
   opacity: var(--spotlight-opacity);
-  transform: translate3d(-50%, -50%, 0);
+  transform: translate3d(var(--spotlight-x), var(--spotlight-y), 0) translate(-50%, -50%);
   background: radial-gradient(circle, rgba(var(--accent-rgb), .105) 0%, rgba(189, 41, 118, .055) 29%, transparent 68%);
-  transition: top .2s ease-out, left .2s ease-out, opacity .55s ease;
-  will-change: top, left, opacity;
+  transition: transform .2s ease-out, opacity .55s ease;
+  will-change: transform, opacity;
 }
 
 #about {
