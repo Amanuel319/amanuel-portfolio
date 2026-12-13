@@ -15,7 +15,7 @@ export const portfolio = {
       technologies: ['React', 'Node.js', 'Express', 'PostgreSQL'],
       previewType: 'cafe',
       githubUrl: null,
-      liveUrl: null,
+      liveUrl: 'https://full-stack-cafe-management.vercel.app/',
     },
     {
       name: 'Netflix Clone',
