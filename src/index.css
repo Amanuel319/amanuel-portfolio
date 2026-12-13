@@ -907,7 +907,7 @@ body::before {
   border-color: rgba(235, 230, 255, .1);
   background: rgba(12,11,16,.88);
 }
-.ambient-two { right: 0; }
+.ambient-two { right: 48px; }
 
 @media (max-width: 650px) {
   .main-nav {
@@ -1088,12 +1088,15 @@ body::before {
   --main-copy: #271d2a;
   --soft-copy: #615365;
   --soft-border: rgba(61, 38, 67, .16);
+  --accent-readable: color-mix(in srgb, var(--accent-strong) 58%, #261b2d);
   color: #271d2a;
   background: var(--page-surface);
   --text: #271d2a;
   --muted: #615365;
   --line: rgba(61, 38, 67, .14);
 }
+
+:root[data-mode="dark"] { color-scheme: dark; }
 
 :root[data-mode="light"] body {
   color: var(--main-copy);
@@ -1117,7 +1120,7 @@ body::before {
 :root[data-mode="light"] .main-nav > a.nav-home { background: rgba(var(--accent-rgb), .13); }
 :root[data-mode="light"] .section-heading h2 { color: color-mix(in srgb, var(--accent-strong) 76%, #35233b); }
 :root[data-mode="light"] .gradient-text {
-  background-image: linear-gradient(100deg, #392941 0%, var(--accent-strong) 72%, var(--accent) 100%);
+  background-image: linear-gradient(100deg, #392941 0%, var(--accent-readable) 82%, var(--accent-readable) 100%);
 }
 :root[data-mode="light"] .section-note,
 :root[data-mode="light"] .about-details,
@@ -1203,6 +1206,83 @@ body::before {
 :root[data-mode="light"] .visual-grid { opacity: .24; }
 :root[data-mode="light"] .portrait-status { color: #427957; }
 :root[data-mode="light"] .portrait-status i { background: #58a772; }
+:root[data-mode="light"] .hero-subheading,
+:root[data-mode="light"] .hero-subheading span,
+:root[data-mode="light"] .role-current,
+:root[data-mode="light"] .section-heading h2,
+:root[data-mode="light"] .about-lead strong,
+:root[data-mode="light"] .stat-star,
+:root[data-mode="light"] .project-meta span:last-child,
+:root[data-mode="light"] .service-number,
+:root[data-mode="light"] .timeline-date,
+:root[data-mode="light"] .award-tag span,
+:root[data-mode="light"] .form-topline,
+:root[data-mode="light"] .main-nav > a svg,
+:root[data-mode="light"] .text-link,
+:root[data-mode="light"] .scroll-cue svg,
+:root[data-mode="light"] .project-arrow,
+:root[data-mode="light"] .projects-footer svg,
+:root[data-mode="light"] .footer-spark,
+:root[data-mode="light"] .skill-icon,
+:root[data-mode="light"] .skill-check,
+:root[data-mode="light"] .journey-aside-icon,
+:root[data-mode="light"] .back-top span,
+:root[data-mode="light"] .social-watermark,
+:root[data-mode="light"] .social-watermark > span {
+  color: var(--accent-readable);
+}
+:root[data-mode="light"] .role-cursor { background: var(--accent-readable); }
+:root[data-mode="light"] .button-primary {
+  color: #fff;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--accent-strong) 86%, #261b2d), #261b2d);
+}
+:root[data-mode="light"] .availability {
+  color: #493a50;
+  border-color: rgba(var(--accent-rgb), .23);
+}
+:root[data-mode="light"] .pulse-dot,
+:root[data-mode="light"] .eyebrow-dot { background: var(--accent-readable); }
+:root[data-mode="light"] .main-nav > a.nav-home svg { color: var(--accent-readable); }
+:root[data-mode="light"] .section-note { color: #514257; }
+:root[data-mode="light"] .stat-number { color: #302435; }
+:root[data-mode="light"] .eyebrow,
+:root[data-mode="light"] .muted-heading,
+:root[data-mode="light"] .scroll-cue,
+:root[data-mode="light"] .journey-signoff,
+:root[data-mode="light"] .skill-index,
+:root[data-mode="light"] .project-meta,
+:root[data-mode="light"] .project-meta span:last-child,
+:root[data-mode="light"] .projects-footer,
+:root[data-mode="light"] .projects-footer-line,
+:root[data-mode="light"] .service-tags span,
+:root[data-mode="light"] .project-tech span,
+:root[data-mode="light"] .project-links .placeholder-hint {
+  color: #59455f;
+}
+:root[data-mode="light"] .eyebrow-dot { background: var(--accent-readable); }
+:root[data-mode="light"] .project-meta { color: #514257; }
+:root[data-mode="light"] .project-meta span:last-child { color: var(--accent-readable); }
+:root[data-mode="light"] .project-tech span,
+:root[data-mode="light"] .service-tags span {
+  color: #49394f;
+}
+:root[data-mode="light"] .project-links .placeholder-hint { color: #59455f; }
+:root[data-mode="light"] .award-tag {
+  color: #392941;
+  border-color: rgba(var(--accent-rgb), .38);
+  background: rgba(var(--accent-rgb), .09);
+}
+:root[data-mode="light"] .form-feedback { color: #27623e; }
+:root[data-mode="light"] .projects-footer { color: #514257; }
+:root[data-mode="light"] .timeline-date { color: var(--accent-readable); }
+:root[data-mode="light"] .social-watermark > strong { color: #392941; }
+:root[data-mode="light"] .placeholder-link[href]:hover,
+:root[data-mode="light"] .text-link:hover,
+:root[data-mode="light"] .contact-detail-link:hover,
+:root[data-mode="light"] .footer-nav a:hover {
+  color: var(--accent-readable);
+}
+:root[data-mode="light"] .mode-toggle { color: var(--accent-readable); }
 
 @media (max-width: 900px) {
   .theme-controls { margin-left: 3px; padding-left: 6px; gap: 6px; }
