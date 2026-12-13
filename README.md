@@ -1,6 +1,8 @@
 # Amanuel Gebrie Tamir — Portfolio
 
 A responsive personal portfolio built with React, Vite, Framer Motion, and Lucide icons.
+Visitors can choose a light or dark appearance and a pink, violet, or blue accent. The preference is saved in local storage.
+The background glow and subtle grid animate gently; system reduced-motion preferences disable those animations.
 
 ## Run locally
 
@@ -19,5 +21,6 @@ Create a production build with `npm run build`.
 - Replace `public/images/amanuel-profile.jpg` to update the hero portrait.
 - The contact form opens the visitor's email application addressed to both emails in `src/data/portfolio.js`.
 - Live project thumbnails are rendered by the external thum.io screenshot service from each project's `liveUrl`; custom previews remain as a fallback if a screenshot cannot load.
+- Appearance preferences are available in the centered navigation and persist for returning visitors.
 
 The CV and source-code links remain placeholders until those files and repository URLs are supplied.

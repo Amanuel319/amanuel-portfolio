@@ -12,9 +12,11 @@ import {
   Database,
   ExternalLink,
   Menu,
+  Moon,
   Monitor,
   Send,
   Sparkles,
+  Sun,
   Terminal,
   X,
 } from 'lucide-react'
@@ -128,10 +130,28 @@ function ProjectPreview({ project }) {
   )
 }
 
+const ACCENT_OPTIONS = [
+  { id: 'pink', label: 'Pink' },
+  { id: 'violet', label: 'Violet' },
+  { id: 'blue', label: 'Blue' },
+]
+
+function getSavedPreference(key, allowedValues, fallback) {
+  try {
+    const saved = window.localStorage.getItem(key)
+    return allowedValues.includes(saved) ? saved : fallback
+  } catch (error) {
+    console.warn('Unable to read saved appearance preference.', error)
+    return fallback
+  }
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [roleIndex, setRoleIndex] = useState(0)
   const [formSent, setFormSent] = useState(false)
+  const [mode, setMode] = useState(() => getSavedPreference('portfolio-mode', ['dark', 'light'], 'dark'))
+  const [accent, setAccent] = useState(() => getSavedPreference('portfolio-accent', ACCENT_OPTIONS.map(({ id }) => id), 'pink'))
   const roles = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
   const navItems = [
     { label: 'Home', id: 'home', icon: Sparkles },
@@ -145,6 +165,18 @@ function App() {
     const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
     return () => window.clearInterval(timer)
   }, [roles.length])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.mode = mode
+    root.dataset.accent = accent
+    try {
+      window.localStorage.setItem('portfolio-mode', mode)
+      window.localStorage.setItem('portfolio-accent', accent)
+    } catch (error) {
+      console.warn('Unable to save appearance preferences.', error)
+    }
+  }, [mode, accent])
 
   function handleContactSubmit(event) {
     event.preventDefault()
@@ -175,6 +207,30 @@ function App() {
               <Icon size={13} aria-hidden="true" />{label}
             </a>
           ))}
+          <div className="theme-controls" aria-label="Appearance settings">
+            <div className="accent-picker" role="group" aria-label="Accent color">
+              {ACCENT_OPTIONS.map(({ id, label }) => (
+                <button
+                  className={`accent-swatch accent-swatch-${id}`}
+                  key={id}
+                  type="button"
+                  aria-label={`${label} accent color`}
+                  aria-pressed={accent === id}
+                  onClick={() => setAccent(id)}
+                />
+              ))}
+            </div>
+            <span className="theme-control-divider" />
+            <button
+              className="mode-toggle"
+              type="button"
+              onClick={() => setMode((current) => current === 'dark' ? 'light' : 'dark')}
+              aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {mode === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+          </div>
         </nav>
       </header>
 
