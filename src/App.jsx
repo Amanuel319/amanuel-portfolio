@@ -1,0 +1,312 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowDown,
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Braces,
+  Camera,
+  Check,
+  Code2,
+  Database,
+  ExternalLink,
+  Menu,
+  Monitor,
+  Send,
+  Sparkles,
+  Terminal,
+  X,
+} from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { portfolio, skillGroups } from './data/portfolio'
+
+const CURRENT_YEAR = new Date().getFullYear()
+
+const reveal = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+}
+
+function CVLink({ quiet = false }) {
+  const className = quiet ? 'button button-quiet' : 'cv-button'
+  return portfolio.cvUrl
+    ? <a className={className} href={portfolio.cvUrl} download>Download CV <ArrowDown size={14} /></a>
+    : <button type="button" className={className} disabled title="Add your CV file to enable downloads">Download CV <ArrowDown size={14} /></button>
+}
+
+function SectionHeading({ eyebrow, children, note }) {
+  return (
+    <div className="section-heading">
+      <div>
+        <p className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</p>
+        <h2>{children}</h2>
+      </div>
+      {note && <p className="section-note">{note}</p>}
+    </div>
+  )
+}
+
+function PlaceholderLink({ icon: Icon, label, href }) {
+  if (href) {
+    return <a className="placeholder-link" href={href} target="_blank" rel="noreferrer"><Icon size={16} aria-hidden="true" />{label}<ArrowUpRight size={12} aria-hidden="true" /></a>
+  }
+  return (
+    <span className="placeholder-link" aria-label={`${label} link not added yet`}>
+      <Icon size={16} aria-hidden="true" />
+      {label}
+      <span className="placeholder-hint">soon</span>
+    </span>
+  )
+}
+
+function ProjectPreview({ project }) {
+  return (
+    <div className={`project-preview project-preview-${project.previewType}`} aria-hidden="true">
+      <div className="preview-topbar">
+        <span className="preview-brand">{project.previewType === 'cafe' ? 'heaven.' : project.previewType === 'stream' ? 'NETFLIX' : project.previewType === 'search' ? 'CINÉ' : project.previewType === 'store' ? 'amazon' : 'APPLE'}<i /></span>
+        <div className="preview-toplinks"><span /><span /><span /></div>
+        <span className="preview-avatar">{project.previewType === 'cafe' ? 'A' : project.previewType === 'stream' ? '▶' : '✦'}</span>
+      </div>
+      {project.previewType === 'cafe' ? (
+        <div className="cafe-preview">
+          <div className="cafe-sidebar"><b>H</b><span /><span /><span /><span /></div>
+          <div className="cafe-content">
+            <div className="cafe-welcome"><small>MONDAY, 09:41 AM</small><b>Your cafe,<br />in good hands.</b><i /></div>
+            <div className="cafe-stats"><span><small>ORDERS TODAY</small><b>128 <em>↗ 12%</em></b></span><span><small>REVENUE</small><b>$2,840</b></span></div>
+            <div className="cafe-chart"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+          </div>
+        </div>
+      ) : project.previewType === 'stream' ? (
+        <div className="stream-preview">
+          <div className="stream-nav"><b>NETFLIX</b><span>Home　 Series　 Films　 My List</span></div>
+          <div className="stream-hero"><small>FEATURED TODAY</small><strong>THE<br />LAST<br />FRONTIER</strong><span>✦　Trending #1 this week</span><i>▶ &nbsp; Play</i></div>
+          <div className="stream-row"><b>Trending now</b><div>{['01', '02', '03', '04', '05'].map((n) => <span key={n}>{n}</span>)}</div></div>
+        </div>
+      ) : (
+        <div className={`generic-preview generic-preview-${project.previewType}`}>
+          {project.previewType === 'search' ? (
+            <>
+              <div className="generic-search"><span>⌕</span> Search movies and series...</div>
+              <div className="generic-section-label">POPULAR THIS WEEK <span>VIEW ALL ↗</span></div>
+              <div className="generic-poster-row">{['NIGHT', 'ORBIT', 'AFTER', 'NORTH'].map((title, posterIndex) => <div className={`generic-poster poster-${posterIndex + 1}`} key={title}><b>{title}</b><small>FILM · 2025</small></div>)}</div>
+            </>
+          ) : project.previewType === 'store' ? (
+            <>
+              <div className="generic-banner"><small>EVERYDAY FINDS, MADE EASY</small><b>Find your<br />next favorite.</b><i>Shop now　→</i></div>
+              <div className="generic-section-label">POPULAR PICKS <span>SEE MORE ↗</span></div>
+              <div className="generic-product-row"><i /><i /><i /><i /></div>
+            </>
+          ) : (
+            <>
+              <div className="generic-product-hero"><small>BUILT FOR WHAT’S NEXT</small><b>Make room<br />for wonder.</b><span>Explore the latest →</span><i /></div>
+              <div className="generic-product-links"><span>Mac</span><span>iPhone</span><span>iPad</span><span>Watch</span></div>
+            </>
+          )}
+        </div>
+      )}
+      <span className="preview-label">{project.type}</span>
+    </div>
+  )
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [formSent, setFormSent] = useState(false)
+  const roles = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
+  const navItems = ['About', 'Skills', 'Projects', 'Journey', 'Contact']
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
+    return () => window.clearInterval(timer)
+  }, [roles.length])
+
+  function handleContactSubmit(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const subject = encodeURIComponent(form.get('subject'))
+    const body = encodeURIComponent(`From: ${form.get('name')} (${form.get('email')})\n\n${form.get('message')}`)
+    window.location.href = `mailto:${portfolio.emails.join(',')}?subject=${subject}&body=${body}`
+    setFormSent(true)
+    event.currentTarget.reset()
+  }
+
+  return (
+    <>
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <header className="site-header">
+        <a className="wordmark" href="#home" aria-label="Amanuel Gebrie Tamir, home">
+          <span className="wordmark-mark">a<span>.</span></span>
+          <span className="wordmark-name">Amanuel <b>Gebrie</b></span>
+        </a>
+        <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+        <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+          {navItems.map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
+          <CVLink />
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero section-wrap" id="home">
+          <div className="hero-copy">
+            <motion.div initial="hidden" animate="visible" variants={reveal}>
+              <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> BAHIR DAR, ETHIOPIA</p>
+              <h1>Hi, I’m<br /><span className="gradient-text">Amanuel Gebrie<br />Tamir.</span></h1>
+              <p className="hero-subheading">Software Engineering Student <span>&amp;</span> Full-Stack Developer</p>
+              <div className="role-line"><span className="role-prefix">Currently exploring</span><AnimatePresence mode="wait"><motion.span key={roleIndex} className="role-current" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>{roles[roleIndex]}</motion.span></AnimatePresence><span className="role-cursor" /></div>
+              <p className="hero-intro">I build modern, responsive, and user-friendly web applications, transforming ideas into meaningful digital experiences.</p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a>
+                <CVLink quiet />
+              </div>
+              <div className="hero-socials">
+                <PlaceholderLink icon={Code2} label="GitHub" href={portfolio.githubUrl} />
+                <span className="social-separator" />
+                <PlaceholderLink icon={ExternalLink} label="LinkedIn" href={portfolio.linkedinUrl} />
+              </div>
+            </motion.div>
+          </div>
+          <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }}>
+            <div className="visual-orbit orbit-outer" /><div className="visual-orbit orbit-inner" />
+            <div className="visual-grid" />
+            <div className="portrait-card">
+              <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
+              <div className="portrait-art">
+                <img className="portrait-photo" src="/images/amanuel-profile.jpg" alt="Portrait of Amanuel Gebrie Tamir" />
+                <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
+              </div>
+              <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
+            </div>
+            <div className="float-chip chip-code"><Code2 size={15} /> <span>Building with purpose</span></div>
+            <div className="float-chip chip-year"><Sparkles size={15} /><span>Class of <b>2028</b></span></div>
+            <span className="visual-index">01 — 04</span>
+          </motion.div>
+          <a className="scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={15} /></a>
+        </section>
+
+        <section className="about section-wrap section-block" id="about">
+          <SectionHeading eyebrow="A LITTLE ABOUT ME" note="Curiosity in, good software out.">Thoughtful code.<br /><span className="muted-heading">Meaningful impact.</span></SectionHeading>
+          <div className="about-content">
+            <motion.p className="about-lead" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }}>
+              I’m a software engineering student at <strong>Bahir Dar University</strong>, drawn to the craft of building things that make everyday work a little better.
+            </motion.p>
+            <motion.div className="about-details" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }}>
+              <p>My journey started with a curiosity about how the web works and grew into a love for the whole process — shaping an idea, designing an interface, and bringing it to life with code. I’m especially interested in full-stack development: connecting thoughtful frontends with dependable backends.</p>
+              <p>I enjoy solving practical problems, learning by making, and collaborating with people who care about the details. My goal is to grow into a well-rounded developer and build technology that is accessible, useful, and made with intention.</p>
+              <a className="text-link" href="#journey">A bit more about my journey <ArrowRight size={16} /></a>
+            </motion.div>
+          </div>
+          <div className="about-stats">
+            <div><span className="stat-number">3.61</span><span className="stat-label">CURRENT GPA</span></div>
+            <div><span className="stat-number">2025</span><span className="stat-label">HACKATHON AWARD</span></div>
+            <div><span className="stat-number">’28</span><span className="stat-label">EXPECTED GRADUATION</span></div>
+            <div className="stat-note"><span className="stat-star">✳</span> Always learning.<br />Always building.</div>
+          </div>
+        </section>
+
+        <section className="skills section-wrap section-block" id="skills">
+          <SectionHeading eyebrow="THE TOOLKIT" note="A growing set of tools for making ideas real.">What I work with<span className="heading-period">.</span></SectionHeading>
+          <div className="skills-grid">
+            {skillGroups.map((group, index) => {
+              const Icon = [Monitor, Braces, Database, Terminal][index]
+              return (
+                <motion.article className="skill-card" key={group.name} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} transition={{ delay: index * 0.08 }}>
+                  <div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><span className="skill-index">0{index + 1}</span></div>
+                  <h3>{group.name}</h3>
+                  <p>{group.description}</p>
+                  <ul>{group.skills.map((skill) => <li key={skill}><span className="skill-check"><Check size={11} /></span>{skill}</li>)}</ul>
+                  <div className="skill-card-glow" />
+                </motion.article>
+              )
+            })}
+          </div>
+          <p className="skills-footnote"><span /> Skills listed are part of my current toolkit — I’m always adding to it.</p>
+        </section>
+
+        <section className="projects section-wrap section-block" id="projects">
+          <SectionHeading eyebrow="SELECTED WORK" note="Small details. Real-world thinking.">Things I’ve built<span className="heading-period">.</span></SectionHeading>
+          <div className="projects-list">
+            {portfolio.projects.map((project, index) => (
+              <motion.article className={`project-card project-card-${index + 1}`} key={project.name} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }}>
+                <ProjectPreview project={project} />
+                <div className="project-info">
+                  <div className="project-meta"><span>0{index + 1} / FEATURED PROJECT</span><span>{project.type}</span></div>
+                  <h3>{project.name}<span className="project-arrow"><ArrowUpRight size={21} /></span></h3>
+                  <p>{project.description}</p>
+                  <div className="project-tech">{project.technologies.map((tech) => <span key={tech}>{tech}</span>)}</div>
+                  <div className="project-links"><PlaceholderLink icon={Code2} label="Source code" href={project.githubUrl} /><PlaceholderLink icon={ExternalLink} label="Live preview" href={project.liveUrl} /></div>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+          <div className="projects-footer"><span>MORE PROJECTS IN PROGRESS</span><span className="projects-footer-line" /><Sparkles size={15} /></div>
+        </section>
+
+        <section className="journey section-wrap section-block" id="journey">
+          <SectionHeading eyebrow="THE JOURNEY SO FAR" note="Learning never really has a finish line.">Milestones & momentum<span className="heading-period">.</span></SectionHeading>
+          <div className="journey-layout">
+            <div className="timeline">
+              <motion.article className="timeline-item featured-milestone" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+                <span className="timeline-marker"><Sparkles size={15} /></span>
+                <div className="timeline-date">2025 <span>· RECOGNITION</span></div>
+                <h3>Second place, Cursor AI Hackathon</h3>
+                <p>Recognized at Bahir Dar University for building with curiosity, creativity, and AI-assisted tools.</p>
+                <span className="award-tag">2ND PLACE <span>↗</span></span>
+              </motion.article>
+              <motion.article className="timeline-item" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+                <span className="timeline-marker"><span /></span>
+                <div className="timeline-date">2024 — 2028 <span>· EDUCATION</span></div>
+                <h3>Software Engineering</h3>
+                <p>Bachelor’s degree at Bahir Dar University. Building a strong foundation in engineering and learning through projects.</p>
+                <div className="education-detail"><span>EXPECTED GRADUATION</span><b>2028</b><i /> <span>GPA</span><b>3.61</b></div>
+              </motion.article>
+              <div className="timeline-item timeline-future"><span className="timeline-marker"><ArrowDown size={14} /></span><div className="timeline-date">NEXT UP <span>· IN PROGRESS</span></div><h3>More good things ahead.</h3><p>Growing my craft, building useful products, and staying open to new opportunities.</p></div>
+            </div>
+            <aside className="journey-aside"><div className="journey-aside-icon"><Sparkles size={23} /></div><p className="eyebrow">MY NORTH STAR</p><p className="journey-quote">“Build things that are <span>useful, thoughtful,</span> and a little delightful.”</p><span className="journey-signoff">— Amanuel</span><div className="journey-aside-grid" /></aside>
+          </div>
+        </section>
+
+        <section className="contact section-wrap section-block" id="contact">
+          <div className="contact-heading">
+            <p className="eyebrow"><span className="eyebrow-dot" /> HAVE A GOOD IDEA?</p>
+            <h2>Let’s make<br />something <span className="gradient-text">matter.</span></h2>
+            <p>I’m open to opportunities, collaborations, and conversations about building for the web. My inbox is always open.</p>
+            <div className="contact-details">
+              <div><span>EMAIL</span>{portfolio.emails.map((email) => <a className="contact-detail-link" href={`mailto:${email}`} key={email}>{email}</a>)}<a className="contact-detail-link" href={`tel:${portfolio.phone}`}>{portfolio.phone}</a></div>
+              <div><span>FIND ME ON</span><div className="contact-socials"><PlaceholderLink icon={Code2} label="GitHub" href={portfolio.githubUrl} /><PlaceholderLink icon={ExternalLink} label="LinkedIn" href={portfolio.linkedinUrl} /><PlaceholderLink icon={Camera} label="Instagram" href={portfolio.instagramUrl} /><PlaceholderLink icon={Send} label="Telegram" href={portfolio.telegramUrl} /></div></div>
+            </div>
+          </div>
+          <form className="contact-form" onSubmit={handleContactSubmit}>
+            <p className="form-topline">SEND A NOTE <span>01 — 04</span></p>
+            <label htmlFor="contact-name">Your name</label>
+            <input id="contact-name" name="name" placeholder="How should I call you?" required />
+            <label htmlFor="contact-email">Email address</label>
+            <input id="contact-email" name="email" type="email" placeholder="you@example.com" required />
+            <label htmlFor="contact-subject">Subject</label>
+            <input id="contact-subject" name="subject" placeholder="What’s on your mind?" required />
+            <label htmlFor="contact-message">Your message</label>
+            <textarea id="contact-message" name="message" rows="3" placeholder="Tell me a little about it..." required />
+            <button type="submit" className="button button-primary submit-button">Start a conversation <Send size={16} /></button>
+            {formSent && <p className="form-feedback" role="status">Your email app should open with your message ready to send.</p>}
+            <p className="form-note">This form opens your email app — no data is stored here.</p>
+          </form>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="footer-main section-wrap">
+          <div className="footer-brand"><a className="wordmark" href="#home"><span className="wordmark-mark">a<span>.</span></span><span className="wordmark-name">Amanuel <b>Gebrie</b></span></a><p>Software engineering student, full-stack developer, and enthusiastic maker of useful things.</p></div>
+          <div className="footer-nav"><span>EXPLORE</span>{navItems.map((item) => <a key={item} href={`#${item.toLowerCase()}`}>{item}</a>)}</div>
+          <a href="#home" className="back-top">BACK TO TOP <span><ArrowUp size={16} /></span></a>
+        </div>
+        <div className="footer-bottom section-wrap"><span>© {CURRENT_YEAR} {portfolio.name}. MADE WITH INTENTION.</span><span>DESIGNED & BUILT BY AMANUEL <span className="footer-spark">✳</span></span></div>
+      </footer>
+    </>
+  )
+}
+
+export default App
