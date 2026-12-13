@@ -238,9 +238,9 @@ function App() {
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
             <motion.div initial="hidden" animate="visible" variants={reveal}>
-              <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> BAHIR DAR, ETHIOPIA</p>
-              <h1>Hi, I’m<br /><span className="gradient-text">Amanuel Gebrie<br />Tamir.</span></h1>
-              <p className="hero-subheading">Software Engineering Student <span>&amp;</span> Full-Stack Developer</p>
+              <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> ETHIOPIA</p>
+              <h1>Hi, I’m<br /><span className="gradient-text">Amanuel Gebrie<br /></span></h1>
+              <p className="hero-subheading"> Full-Stack Developer</p>
               <div className="role-line"><span className="role-prefix">Currently exploring</span><AnimatePresence mode="wait"><motion.span key={roleIndex} className="role-current" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>{roles[roleIndex]}</motion.span></AnimatePresence><span className="role-cursor" /></div>
               <p className="hero-intro">I build modern, responsive, and user-friendly web applications, transforming ideas into meaningful digital experiences.</p>
               <div className="hero-actions">
