@@ -1361,10 +1361,43 @@ body::before {
 :root[data-mode="light"] .float-chip svg { color: var(--accent-strong); }
 :root[data-mode="light"] .availability { color: #493a50; background: rgba(var(--accent-rgb), .07); }
 :root[data-mode="light"] .hero h1 { color: #2f2434; }
+:root[data-mode="light"] .contact-heading h2 { color: #302435; }
 :root[data-mode="light"] .hero-subheading { color: color-mix(in srgb, var(--accent-strong) 78%, #36243a); }
 :root[data-mode="light"] .role-line,
 :root[data-mode="light"] .hero-intro,
 :root[data-mode="light"] .placeholder-link { color: #625568; }
+:root[data-mode="light"] .home-background { background: #fff; }
+:root[data-mode="light"] .home-background__glow {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(0, 164, 220, .09), transparent 43%),
+    radial-gradient(ellipse at 82% 78%, rgba(0, 111, 171, .1), transparent 47%);
+}
+:root[data-mode="light"] .home-background__floor {
+  background-image:
+    linear-gradient(rgba(0, 126, 158, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 126, 158, .14) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(64, 226, 255, .1), transparent 58%);
+}
+:root[data-mode="light"] .home-background__network { opacity: .44; }
+:root[data-mode="light"] .home-background__network linearGradient stop { stop-color: #0788a8; }
+:root[data-mode="light"] .home-background__connections { stroke: #0788a8; opacity: .28; }
+:root[data-mode="light"] .home-background__dataflow { stroke: #007f9e; opacity: .68; }
+:root[data-mode="light"] .home-background__link-flow {
+  stroke: #0086a4;
+  opacity: .52;
+  filter: drop-shadow(0 0 3px rgba(0, 134, 164, .2));
+}
+:root[data-mode="light"] .home-background__nodes { fill: #007f9e; }
+:root[data-mode="light"] .home-background__particle {
+  background: #0086a4;
+  box-shadow: 0 0 10px 2px rgba(0, 134, 164, .22);
+}
+:root[data-mode="light"] .home-background__particle:nth-child(4n) {
+  box-shadow: 0 0 13px 3px rgba(0, 134, 164, .18);
+}
+:root[data-mode="light"] .home-background__shade {
+  background: linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 65%, rgba(255, 255, 255, .14));
+}
 :root[data-mode="light"] .button-quiet { color: #45364c; background: rgba(255,255,255,.55); }
 :root[data-mode="light"] .social-watermark { color: var(--accent-strong); text-shadow: 0 0 20px rgba(var(--accent-rgb), .3); }
 :root[data-mode="light"] .social-watermark > strong { color: #3e3044; }
