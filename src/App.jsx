@@ -26,10 +26,39 @@ import AnimatedBackground from './components/AnimatedBackground'
 import HomeBackground from './components/HomeBackground'
 
 const CURRENT_YEAR = new Date().getFullYear()
+const ROLES = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
 
 const reveal = {
   hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+}
+
+function RoleCycler() {
+  const [roleIndex, setRoleIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setRoleIndex((current) => (current + 1) % ROLES.length)
+      }
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.span
+        key={roleIndex}
+        className="role-current"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.25 }}
+      >
+        {ROLES[roleIndex]}
+      </motion.span>
+    </AnimatePresence>
+  )
 }
 
 function CVLink({ quiet = false }) {
@@ -79,6 +108,8 @@ function ProjectPreview({ project }) {
           src={screenshotUrl}
           alt={`Screenshot of the ${project.name} live demo`}
           loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           onLoad={() => setScreenshotLoaded(true)}
           onError={() => setScreenshotFailed(true)}
         />
@@ -151,11 +182,9 @@ function getSavedPreference(key, allowedValues, fallback) {
 function App() {
   const portraitMotionRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [roleIndex, setRoleIndex] = useState(0)
   const [formSent, setFormSent] = useState(false)
   const [mode, setMode] = useState(() => getSavedPreference('portfolio-mode', ['dark', 'light'], 'dark'))
   const [accent, setAccent] = useState(() => getSavedPreference('portfolio-accent', ACCENT_OPTIONS.map(({ id }) => id), 'pink'))
-  const roles = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
   const navItems = [
     { label: 'Home', id: 'home', icon: Sparkles },
     { label: 'About', id: 'about', icon: Monitor },
@@ -165,9 +194,18 @@ function App() {
   ]
 
   useEffect(() => {
-    const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
-    return () => window.clearInterval(timer)
-  }, [roles.length])
+    const root = document.documentElement
+    const updateVisibility = () => {
+      root.dataset.pageHidden = String(document.hidden)
+    }
+
+    updateVisibility()
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', updateVisibility)
+      delete root.dataset.pageHidden
+    }
+  }, [])
 
   useEffect(() => {
     const portrait = portraitMotionRef.current
@@ -298,7 +336,7 @@ function App() {
               <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> ETHIOPIA</p>
               <h1>Hi, I’m<br /><span className="gradient-text">Amanuel Gebrie<br /></span></h1>
               <p className="hero-subheading"> Full-Stack Developer</p>
-              <div className="role-line"><span className="role-prefix">Currently exploring</span><AnimatePresence mode="wait"><motion.span key={roleIndex} className="role-current" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>{roles[roleIndex]}</motion.span></AnimatePresence><span className="role-cursor" /></div>
+              <div className="role-line"><span className="role-prefix">Currently exploring</span><RoleCycler /><span className="role-cursor" /></div>
               <p className="hero-intro">I build modern, responsive, and user-friendly web applications, transforming ideas into meaningful digital experiences.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a>
@@ -320,7 +358,16 @@ function App() {
               <div className="portrait-card">
                 <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
                 <div className="portrait-art">
-                  <img className="portrait-photo" src="/images/amanuel-profile.jpg" alt="Portrait of Amanuel Gebrie Tamir" />
+                  <img
+                    className="portrait-photo"
+                    src="/images/amanuel-profile.jpg"
+                    alt="Portrait of Amanuel Gebrie Tamir"
+                    width="1254"
+                    height="1254"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
                   <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
                 </div>
                 <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
