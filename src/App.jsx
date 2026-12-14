@@ -23,6 +23,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion'
 import { portfolio, skillGroups } from './data/portfolio'
 import AnimatedBackground from './components/AnimatedBackground'
+import HomeBackground from './components/HomeBackground'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -236,6 +237,7 @@ function App() {
 
       <main>
         <section className="hero section-wrap" id="home">
+          <HomeBackground />
           <div className="hero-copy">
             <motion.div initial="hidden" animate="visible" variants={reveal}>
               <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> ETHIOPIA</p>
