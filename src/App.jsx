@@ -164,6 +164,135 @@ function ProjectPreview({ project }) {
   )
 }
 
+function SkillsSection() {
+  const sectionRef = useRef(null)
+  const skillIcons = [Monitor, Braces, Database, Terminal]
+  const technologies = skillGroups.flatMap(({ skills }) => skills)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return undefined
+
+    let observer
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          section.dataset.skillsVisible = 'true'
+          observer.disconnect()
+        }
+      }, { threshold: 0.12 })
+      observer.observe(section)
+    } else {
+      section.dataset.skillsVisible = 'true'
+    }
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!finePointer.matches || reducedMotion.matches) {
+      return () => observer?.disconnect()
+    }
+
+    let activeCard = null
+    let pendingCard = null
+    let pendingX = 0
+    let pendingY = 0
+    let frame = 0
+
+    function resetCard() {
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+      if (!activeCard) return
+      activeCard.style.setProperty('--skill-tilt-x', '0deg')
+      activeCard.style.setProperty('--skill-tilt-y', '0deg')
+      activeCard = null
+      pendingCard = null
+    }
+
+    function handlePointerMove(event) {
+      const target = event.target instanceof Element ? event.target : null
+      const card = target?.closest('.skill-card')
+      if (!card || !section.contains(card)) {
+        resetCard()
+        return
+      }
+
+      const bounds = card.getBoundingClientRect()
+      pendingX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 5
+      pendingY = ((event.clientY - bounds.top) / bounds.height - 0.5) * -5
+      pendingCard = card
+
+      if (!frame) {
+        frame = window.requestAnimationFrame(() => {
+          frame = 0
+          const nextCard = pendingCard
+          if (activeCard && activeCard !== nextCard) {
+            activeCard.style.setProperty('--skill-tilt-x', '0deg')
+            activeCard.style.setProperty('--skill-tilt-y', '0deg')
+          }
+          activeCard = nextCard
+          activeCard?.style.setProperty('--skill-tilt-x', `${pendingY}deg`)
+          activeCard?.style.setProperty('--skill-tilt-y', `${pendingX}deg`)
+        })
+      }
+    }
+
+    function handlePointerOut(event) {
+      const fromCard = event.target instanceof Element ? event.target.closest('.skill-card') : null
+      const toCard = event.relatedTarget instanceof Element ? event.relatedTarget.closest('.skill-card') : null
+      if (fromCard && fromCard !== toCard) resetCard()
+    }
+
+    section.addEventListener('pointermove', handlePointerMove, { passive: true })
+    section.addEventListener('pointerout', handlePointerOut, { passive: true })
+
+    return () => {
+      observer?.disconnect()
+      section.removeEventListener('pointermove', handlePointerMove)
+      section.removeEventListener('pointerout', handlePointerOut)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <section className="skills section-wrap section-block" id="skills" ref={sectionRef}>
+      <SectionHeading eyebrow="THE TOOLKIT" note="A growing set of tools for making ideas real.">What I work with<span className="heading-period">.</span></SectionHeading>
+      <div className="skills-grid">
+        {skillGroups.map((group, index) => {
+          const Icon = skillIcons[index]
+          return (
+            <article
+              className="skill-card"
+              key={group.name}
+              style={{ '--skill-delay': `${index * 110}ms` }}
+            >
+              <div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><span className="skill-index">0{index + 1}</span></div>
+              <h3>{group.name}</h3>
+              <p>{group.description}</p>
+              <div className="skill-progress-track" aria-hidden="true"><span className="skill-progress-fill" /></div>
+              <ul>{group.skills.map((skill) => <li key={skill}><span className="skill-check"><Check size={11} /></span>{skill}</li>)}</ul>
+              <div className="skill-card-glow" />
+            </article>
+          )
+        })}
+      </div>
+      <div className="skills-ticker" aria-label="Technologies in my toolkit">
+        <div className="skills-ticker-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div className="skills-ticker-group" key={copy}>
+              {technologies.map((technology, index) => (
+                <span className="skills-ticker-item" key={`${technology}-${index}`}>{technology}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="skills-footnote"><span /> Skills listed are part of my current toolkit — I’m always adding to it.</p>
+    </section>
+  )
+}
+
 const ACCENT_OPTIONS = [
   { id: 'pink', label: 'Pink' },
   { id: 'violet', label: 'Violet' },
@@ -400,24 +529,7 @@ function App() {
           </div>
         </section>
 
-        <section className="skills section-wrap section-block" id="skills">
-          <SectionHeading eyebrow="THE TOOLKIT" note="A growing set of tools for making ideas real.">What I work with<span className="heading-period">.</span></SectionHeading>
-          <div className="skills-grid">
-            {skillGroups.map((group, index) => {
-              const Icon = [Monitor, Braces, Database, Terminal][index]
-              return (
-                <motion.article className="skill-card" key={group.name} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} transition={{ delay: index * 0.08 }}>
-                  <div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><span className="skill-index">0{index + 1}</span></div>
-                  <h3>{group.name}</h3>
-                  <p>{group.description}</p>
-                  <ul>{group.skills.map((skill) => <li key={skill}><span className="skill-check"><Check size={11} /></span>{skill}</li>)}</ul>
-                  <div className="skill-card-glow" />
-                </motion.article>
-              )
-            })}
-          </div>
-          <p className="skills-footnote"><span /> Skills listed are part of my current toolkit — I’m always adding to it.</p>
-        </section>
+        <SkillsSection />
 
         <section className="projects section-wrap section-block" id="projects">
           <SectionHeading eyebrow="SELECTED WORK" note="Small details. Real-world thinking.">Things I’ve built<span className="heading-period">.</span></SectionHeading>

@@ -2011,3 +2011,171 @@ main, .site-footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   body::before, .ambient { animation: none !important; }
 }
+
+#skills .skill-card {
+  border-color: rgba(67, 206, 255, .16);
+  opacity: 0;
+  translate: 0 16px;
+  transform: perspective(900px) rotateX(var(--skill-tilt-x, 0deg)) rotateY(var(--skill-tilt-y, 0deg));
+  backdrop-filter: blur(14px);
+  transition:
+    opacity .55s ease,
+    translate .55s cubic-bezier(.2, .7, .2, 1),
+    transform .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
+  transition-delay: var(--skill-delay, 0ms);
+}
+
+:root:not([data-mode="light"]) #skills .skill-card {
+  background: linear-gradient(145deg, rgba(10, 28, 46, .88), rgba(7, 17, 31, .82));
+  box-shadow: inset 0 1px rgba(173, 239, 255, .035), 0 14px 36px rgba(0, 0, 0, .14);
+}
+
+:root[data-mode="light"] #skills .skill-card {
+  border-color: rgba(0, 143, 180, .2);
+}
+
+#skills[data-skills-visible="true"] .skill-card {
+  opacity: 1;
+  translate: 0 0;
+}
+
+#skills .skill-card::before {
+  background: conic-gradient(
+    from var(--skill-border-angle),
+    transparent 0deg 215deg,
+    rgba(70, 220, 255, .78) 265deg,
+    rgba(50, 145, 255, .35) 305deg,
+    transparent 345deg
+  );
+}
+
+#skills .skill-card:hover,
+#skills .skill-card:focus-within {
+  border-color: rgba(68, 218, 255, .55);
+  box-shadow: 0 14px 34px rgba(0, 159, 220, .12), inset 0 1px rgba(156, 239, 255, .1);
+}
+
+#skills .skill-card-glow {
+  background: #10bfe9;
+  opacity: .14;
+  transition: opacity .3s ease, transform .45s ease;
+}
+
+#skills .skill-card:hover .skill-card-glow,
+#skills .skill-card:focus-within .skill-card-glow {
+  opacity: .28;
+  transform: scale(1.25);
+}
+
+#skills .skill-icon {
+  color: #62ddff;
+  border-color: rgba(75, 210, 255, .24);
+  background: rgba(14, 155, 208, .1);
+}
+
+#skills .skill-check {
+  color: #69e1ff;
+  background: rgba(23, 174, 218, .13);
+}
+
+#skills .skill-progress-track {
+  height: 3px;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(81, 183, 219, .13);
+}
+
+#skills .skill-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #147fc7, #3de2ff);
+  box-shadow: 0 0 12px rgba(45, 205, 255, .55);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--skill-delay, 0ms) + 160ms);
+}
+
+#skills[data-skills-visible="true"] .skill-progress-fill {
+  transform: scaleX(1);
+}
+
+#skills .skills-ticker {
+  position: relative;
+  overflow: hidden;
+  margin-top: 27px;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+#skills .skills-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: skills-ticker-scroll 44s linear infinite;
+}
+
+#skills .skills-ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+}
+
+#skills .skills-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 31px;
+  padding: 0 12px;
+  border: 1px solid rgba(73, 202, 241, .14);
+  border-radius: 999px;
+  color: #a7d8e8;
+  background: rgba(11, 76, 104, .12);
+  font: 9px var(--mono);
+  white-space: nowrap;
+  transition: color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+#skills .skills-ticker-item:hover {
+  color: #dcf9ff;
+  border-color: rgba(61, 220, 255, .48);
+  box-shadow: 0 0 18px rgba(0, 180, 230, .17);
+}
+
+@keyframes skills-ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #skills .skill-card:hover {
+    translate: 0 -5px;
+    transition-delay: 0ms;
+  }
+}
+
+@media (max-width: 650px) {
+  #skills .skills-ticker-track { animation-duration: 58s; }
+  #skills .skill-card { backdrop-filter: blur(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #skills .skill-card {
+    opacity: 1;
+    translate: none;
+    transform: none;
+    transition: none;
+  }
+  #skills .skill-progress-fill {
+    transform: scaleX(1);
+    transition: none;
+  }
+  #skills .skills-ticker-track { animation: none; }
+  #skills .skills-ticker-group:nth-child(2) { display: none; }
+  #skills .skill-card::before,
+  #skills .skill-card:hover::before,
+  #skills .skill-card:focus-within::before { animation: none !important; }
+}
