@@ -1390,10 +1390,10 @@ body::before {
 :root[data-mode="light"] .home-background__network { opacity: .44; }
 :root[data-mode="light"] .home-background__network linearGradient stop { stop-color: #0788a8; }
 :root[data-mode="light"] .home-background__connections { stroke: #0788a8; opacity: .28; }
-:root[data-mode="light"] .home-background__dataflow { stroke: #007f9e; opacity: .68; }
+:root[data-mode="light"] .home-background__dataflow { stroke: #007f9e; opacity: .82; }
 :root[data-mode="light"] .home-background__link-flow {
   stroke: #0086a4;
-  opacity: .52;
+  opacity: .68;
   filter: drop-shadow(0 0 3px rgba(0, 134, 164, .2));
 }
 :root[data-mode="light"] .home-background__nodes { fill: #007f9e; }
@@ -1406,6 +1406,17 @@ body::before {
 }
 :root[data-mode="light"] .home-background__shade {
   background: linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 65%, rgba(255, 255, 255, .14));
+}
+:root[data-mode="light"] .home-background__glow,
+:root[data-mode="light"] .home-background__floor,
+:root[data-mode="light"] .home-background__traces,
+:root[data-mode="light"] .home-background__dataflow,
+:root[data-mode="light"] .home-background__connections,
+:root[data-mode="light"] .home-background__link-flow,
+:root[data-mode="light"] .home-background__nodes circle,
+:root[data-mode="light"] .home-background__particle,
+:root[data-mode="light"] .hero .portrait-card {
+  animation-play-state: running;
 }
 :root[data-mode="light"] .button-quiet { color: #45364c; background: rgba(255,255,255,.55); }
 :root[data-mode="light"] .social-watermark { color: var(--accent-strong); text-shadow: 0 0 20px rgba(var(--accent-rgb), .3); }
