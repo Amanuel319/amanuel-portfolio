@@ -670,7 +670,13 @@ body::before {
 }
 @keyframes home-portrait-float {
   0%, 100% { translate: 0 0; }
-  50% { translate: 0 -7px; }
+  25% { translate: 2px -4px; }
+  50% { translate: 0 -8px; }
+  75% { translate: -2px -4px; }
+}
+@keyframes portrait-glow-breathe {
+  from { opacity: .35; transform: scale(.94); }
+  to { opacity: .72; transform: scale(1.06); }
 }
 .hero-copy,
 .hero-visual,
@@ -679,9 +685,44 @@ body::before {
 }
 .hero-copy { z-index: 2; }
 .hero-visual { position: relative; }
+.hero .portrait-motion-shell {
+  position: relative;
+  z-index: 2;
+  transform: translate3d(var(--portrait-shift-x, 0px), var(--portrait-shift-y, 0px), 0)
+    perspective(900px)
+    rotateX(var(--portrait-tilt-x, 0deg))
+    rotateY(var(--portrait-tilt-y, 0deg))
+    scale(var(--portrait-hover-scale, 1));
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(.2, .7, .2, 1);
+  will-change: transform;
+}
+.hero .portrait-motion-shell::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -24px;
+  border-radius: 24px;
+  background: radial-gradient(ellipse, rgba(42, 211, 255, .36), rgba(0, 144, 210, .12) 48%, transparent 72%);
+  filter: blur(20px);
+  opacity: .54;
+  animation: portrait-glow-breathe 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.hero .portrait-motion-shell .portrait-card {
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
 .hero .portrait-card {
   animation: home-portrait-float 7s ease-in-out infinite;
   will-change: translate;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .portrait-motion-shell:hover {
+    --portrait-hover-scale: 1.025;
+  }
 }
 @media (max-width: 900px) {
   .home-background__network { opacity: .68; }
@@ -706,10 +747,13 @@ body::before {
   .home-background__link-flow,
   .home-background__nodes circle,
   .home-background__particle,
+  .hero .portrait-motion-shell,
+  .hero .portrait-motion-shell::before,
   .hero .portrait-card {
     animation: none !important;
     will-change: auto;
   }
+  .hero .portrait-motion-shell { transform: none !important; transition: none; }
   .home-background__nodes circle { opacity: .75; }
   .home-background__particle { opacity: .55; transform: none; }
 }

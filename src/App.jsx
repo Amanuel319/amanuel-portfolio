@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowDownRight,
@@ -149,6 +149,7 @@ function getSavedPreference(key, allowedValues, fallback) {
 }
 
 function App() {
+  const portraitMotionRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [roleIndex, setRoleIndex] = useState(0)
   const [formSent, setFormSent] = useState(false)
@@ -167,6 +168,60 @@ function App() {
     const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
     return () => window.clearInterval(timer)
   }, [roles.length])
+
+  useEffect(() => {
+    const portrait = portraitMotionRef.current
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    if (!portrait || !finePointer.matches || reducedMotion.matches) return undefined
+
+    let frame = 0
+    let pointerX = 0
+    let pointerY = 0
+
+    function updateTilt(event) {
+      if (reducedMotion.matches) {
+        resetTilt()
+        return
+      }
+
+      pointerX = event.clientX
+      pointerY = event.clientY
+
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const bounds = portrait.getBoundingClientRect()
+        const x = (pointerX - bounds.left) / bounds.width - 0.5
+        const y = (pointerY - bounds.top) / bounds.height - 0.5
+        portrait.style.setProperty('--portrait-tilt-x', `${-y * 7}deg`)
+        portrait.style.setProperty('--portrait-tilt-y', `${x * 8}deg`)
+        portrait.style.setProperty('--portrait-shift-x', `${x * 3}px`)
+        portrait.style.setProperty('--portrait-shift-y', `${y * 3}px`)
+      })
+    }
+
+    function resetTilt() {
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+      portrait.style.setProperty('--portrait-tilt-x', '0deg')
+      portrait.style.setProperty('--portrait-tilt-y', '0deg')
+      portrait.style.setProperty('--portrait-shift-x', '0px')
+      portrait.style.setProperty('--portrait-shift-y', '0px')
+    }
+
+    portrait.addEventListener('pointermove', updateTilt, { passive: true })
+    portrait.addEventListener('pointerleave', resetTilt)
+
+    return () => {
+      portrait.removeEventListener('pointermove', updateTilt)
+      portrait.removeEventListener('pointerleave', resetTilt)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     const root = document.documentElement
@@ -261,13 +316,15 @@ function App() {
           <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }}>
             <div className="visual-orbit orbit-outer" /><div className="visual-orbit orbit-inner" />
             <div className="visual-grid" />
-            <div className="portrait-card">
-              <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
-              <div className="portrait-art">
-                <img className="portrait-photo" src="/images/amanuel-profile.jpg" alt="Portrait of Amanuel Gebrie Tamir" />
-                <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
+            <div className="portrait-motion-shell" ref={portraitMotionRef}>
+              <div className="portrait-card">
+                <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
+                <div className="portrait-art">
+                  <img className="portrait-photo" src="/images/amanuel-profile.jpg" alt="Portrait of Amanuel Gebrie Tamir" />
+                  <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
+                </div>
+                <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
               </div>
-              <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
             </div>
             <div className="float-chip chip-code"><Code2 size={15} /> <span>Building with purpose</span></div>
             <span className="visual-index">01 — 04</span>
