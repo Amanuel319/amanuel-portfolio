@@ -24,6 +24,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { portfolio, skillGroups } from './data/portfolio'
 import AnimatedBackground from './components/AnimatedBackground'
 import HomeBackground from './components/HomeBackground'
+import NeonCursor from './components/NeonCursor'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const ROLES = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
@@ -285,6 +286,7 @@ function App() {
 
   return (
     <>
+      <NeonCursor />
       <AnimatedBackground />
       <a className="social-watermark" href={portfolio.instagramUrl} target="_blank" rel="noreferrer" aria-label="Visit Amanuel on Instagram, @amani_gebre">
         <Camera size={24} aria-hidden="true" />
