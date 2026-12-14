@@ -668,6 +668,10 @@ body::before {
   from { opacity: .12; transform: translate3d(0, 16px, 0) scale(.7); }
   to { opacity: 1; transform: translate3d(22px, -28px, 0) scale(1.3); }
 }
+@keyframes home-portrait-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
 .hero-copy,
 .hero-visual,
 .scroll-cue {
@@ -675,6 +679,10 @@ body::before {
 }
 .hero-copy { z-index: 2; }
 .hero-visual { position: relative; }
+.hero .portrait-card {
+  animation: home-portrait-float 7s ease-in-out infinite;
+  will-change: translate;
+}
 @media (max-width: 900px) {
   .home-background__network { opacity: .68; }
   .home-background__floor { inset-inline: -48%; }
@@ -697,7 +705,8 @@ body::before {
   .home-background__connections,
   .home-background__link-flow,
   .home-background__nodes circle,
-  .home-background__particle {
+  .home-background__particle,
+  .hero .portrait-card {
     animation: none !important;
     will-change: auto;
   }
