@@ -213,8 +213,11 @@ describe('Vercel Gemini portfolio chat function', () => {
     process.env.GEMINI_API_KEY = 'test-server-key'
     process.env.GEMINI_MODEL = 'gemini-test-model'
     let requestCount = 0
-    globalThis.fetch = async () => {
+    const requestDeadlines = []
+    globalThis.fetch = async (input, options) => {
       requestCount += 1
+      const request = input instanceof Request ? input : new Request(input, options)
+      requestDeadlines.push(Number(request.headers.get('x-server-timeout')))
       return new Response(JSON.stringify({
         error: { code: 503, message: 'temporarily unavailable' },
       }), {
@@ -231,6 +234,8 @@ describe('Vercel Gemini portfolio chat function', () => {
     }, response)
 
     assert.equal(requestCount, 3)
+    assert.equal(requestDeadlines.length, requestCount)
+    assert.ok(requestDeadlines.every((deadline) => deadline >= 10))
     assert.equal(response.statusCode, 502)
     assert.match(response.payload.error, /temporarily unavailable/)
   })
