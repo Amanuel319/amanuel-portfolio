@@ -80,7 +80,7 @@ describe('Vercel Gemini portfolio chat function', () => {
     await handler({ method: 'POST', headers: {}, body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] } }, response)
 
     assert.equal(response.statusCode, 503)
-    assert.equal(response.payload.error, 'The portfolio assistant is not configured yet.')
+    assert.match(response.payload.error, /GEMINI_API_KEY and GEMINI_MODEL/)
   })
 
   it('requires a Gemini model configured on the server', async () => {
@@ -165,24 +165,73 @@ describe('Vercel Gemini portfolio chat function', () => {
     assert.equal(deniedResponse.headers['Access-Control-Allow-Origin'], undefined)
   })
 
-  it('returns a safe error when Gemini rejects a request', async () => {
+  it('configures an SDK deadline of at least 10 seconds', async () => {
     process.env.GEMINI_API_KEY = 'test-server-key'
     process.env.GEMINI_MODEL = 'gemini-test-model'
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      error: { code: 400, message: 'invalid test request' },
-    }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    const getRequest = mockGeminiFetch('Amanuel is a software engineering student.')
     const response = createResponse()
 
     await handler({
       method: 'POST',
-      headers: { 'x-forwarded-for': '198.51.100.25' },
+      headers: { 'x-forwarded-for': '198.51.100.26' },
       body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
     }, response)
 
+    assert.equal(response.statusCode, 200)
+    assert.ok(Number(getRequest().headers.get('x-server-timeout')) >= 10)
+  })
+
+  it('does not retry Gemini configuration errors', async () => {
+    process.env.GEMINI_API_KEY = 'test-server-key'
+    process.env.GEMINI_MODEL = 'gemini-test-model'
+    for (const [index, status] of [400, 403, 404].entries()) {
+      let requestCount = 0
+      globalThis.fetch = async () => {
+        requestCount += 1
+        return new Response(JSON.stringify({
+          error: { code: status, message: 'invalid test configuration' },
+        }), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      const response = createResponse()
+
+      await handler({
+        method: 'POST',
+        headers: { 'x-forwarded-for': `198.51.100.${30 + index}` },
+        body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
+      }, response)
+
+      assert.equal(requestCount, 1)
+      assert.equal(response.statusCode, 503)
+      assert.match(response.payload.error, /configuration is invalid/)
+    }
+  })
+
+  it('retries temporary 503 errors no more than twice', async () => {
+    process.env.GEMINI_API_KEY = 'test-server-key'
+    process.env.GEMINI_MODEL = 'gemini-test-model'
+    let requestCount = 0
+    globalThis.fetch = async () => {
+      requestCount += 1
+      return new Response(JSON.stringify({
+        error: { code: 503, message: 'temporarily unavailable' },
+      }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    const response = createResponse()
+
+    await handler({
+      method: 'POST',
+      headers: { 'x-forwarded-for': '198.51.100.40' },
+      body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
+    }, response)
+
+    assert.equal(requestCount, 3)
     assert.equal(response.statusCode, 502)
-    assert.equal(response.payload.error, 'The assistant is temporarily unavailable. Please try again.')
+    assert.match(response.payload.error, /temporarily unavailable/)
   })
 })
