@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowDownRight,
@@ -23,12 +23,44 @@ import {
 import { AnimatePresence, motion } from 'framer-motion'
 import { portfolio, skillGroups } from './data/portfolio'
 import AnimatedBackground from './components/AnimatedBackground'
+import HomeBackground from './components/HomeBackground'
+import NeonCursor from './components/NeonCursor'
+import PortfolioAssistant from './components/PortfolioAssistant'
 
 const CURRENT_YEAR = new Date().getFullYear()
+const ROLES = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
 
 const reveal = {
   hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+}
+
+function RoleCycler() {
+  const [roleIndex, setRoleIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setRoleIndex((current) => (current + 1) % ROLES.length)
+      }
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.span
+        key={roleIndex}
+        className="role-current"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.25 }}
+      >
+        {ROLES[roleIndex]}
+      </motion.span>
+    </AnimatePresence>
+  )
 }
 
 function CVLink({ quiet = false }) {
@@ -78,6 +110,8 @@ function ProjectPreview({ project }) {
           src={screenshotUrl}
           alt={`Screenshot of the ${project.name} live demo`}
           loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           onLoad={() => setScreenshotLoaded(true)}
           onError={() => setScreenshotFailed(true)}
         />
@@ -131,6 +165,135 @@ function ProjectPreview({ project }) {
   )
 }
 
+function SkillsSection() {
+  const sectionRef = useRef(null)
+  const skillIcons = [Monitor, Braces, Database, Terminal]
+  const technologies = skillGroups.flatMap(({ skills }) => skills)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return undefined
+
+    let observer
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          section.dataset.skillsVisible = 'true'
+          observer.disconnect()
+        }
+      }, { threshold: 0.12 })
+      observer.observe(section)
+    } else {
+      section.dataset.skillsVisible = 'true'
+    }
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!finePointer.matches || reducedMotion.matches) {
+      return () => observer?.disconnect()
+    }
+
+    let activeCard = null
+    let pendingCard = null
+    let pendingX = 0
+    let pendingY = 0
+    let frame = 0
+
+    function resetCard() {
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+      if (!activeCard) return
+      activeCard.style.setProperty('--skill-tilt-x', '0deg')
+      activeCard.style.setProperty('--skill-tilt-y', '0deg')
+      activeCard = null
+      pendingCard = null
+    }
+
+    function handlePointerMove(event) {
+      const target = event.target instanceof Element ? event.target : null
+      const card = target?.closest('.skill-card')
+      if (!card || !section.contains(card)) {
+        resetCard()
+        return
+      }
+
+      const bounds = card.getBoundingClientRect()
+      pendingX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 5
+      pendingY = ((event.clientY - bounds.top) / bounds.height - 0.5) * -5
+      pendingCard = card
+
+      if (!frame) {
+        frame = window.requestAnimationFrame(() => {
+          frame = 0
+          const nextCard = pendingCard
+          if (activeCard && activeCard !== nextCard) {
+            activeCard.style.setProperty('--skill-tilt-x', '0deg')
+            activeCard.style.setProperty('--skill-tilt-y', '0deg')
+          }
+          activeCard = nextCard
+          activeCard?.style.setProperty('--skill-tilt-x', `${pendingY}deg`)
+          activeCard?.style.setProperty('--skill-tilt-y', `${pendingX}deg`)
+        })
+      }
+    }
+
+    function handlePointerOut(event) {
+      const fromCard = event.target instanceof Element ? event.target.closest('.skill-card') : null
+      const toCard = event.relatedTarget instanceof Element ? event.relatedTarget.closest('.skill-card') : null
+      if (fromCard && fromCard !== toCard) resetCard()
+    }
+
+    section.addEventListener('pointermove', handlePointerMove, { passive: true })
+    section.addEventListener('pointerout', handlePointerOut, { passive: true })
+
+    return () => {
+      observer?.disconnect()
+      section.removeEventListener('pointermove', handlePointerMove)
+      section.removeEventListener('pointerout', handlePointerOut)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <section className="skills section-wrap section-block" id="skills" ref={sectionRef}>
+      <SectionHeading eyebrow="THE TOOLKIT" note="A growing set of tools for making ideas real.">What I work with<span className="heading-period">.</span></SectionHeading>
+      <div className="skills-grid">
+        {skillGroups.map((group, index) => {
+          const Icon = skillIcons[index]
+          return (
+            <article
+              className="skill-card"
+              key={group.name}
+              style={{ '--skill-delay': `${index * 110}ms` }}
+            >
+              <div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><span className="skill-index">0{index + 1}</span></div>
+              <h3>{group.name}</h3>
+              <p>{group.description}</p>
+              <div className="skill-progress-track" aria-hidden="true"><span className="skill-progress-fill" /></div>
+              <ul>{group.skills.map((skill) => <li key={skill}><span className="skill-check"><Check size={11} /></span>{skill}</li>)}</ul>
+              <div className="skill-card-glow" />
+            </article>
+          )
+        })}
+      </div>
+      <div className="skills-ticker" aria-label="Technologies in my toolkit">
+        <div className="skills-ticker-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div className="skills-ticker-group" key={copy}>
+              {technologies.map((technology, index) => (
+                <span className="skills-ticker-item" key={`${technology}-${index}`}>{technology}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="skills-footnote"><span /> Skills listed are part of my current toolkit — I’m always adding to it.</p>
+    </section>
+  )
+}
+
 const ACCENT_OPTIONS = [
   { id: 'pink', label: 'Pink' },
   { id: 'violet', label: 'Violet' },
@@ -148,12 +311,11 @@ function getSavedPreference(key, allowedValues, fallback) {
 }
 
 function App() {
+  const portraitMotionRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [roleIndex, setRoleIndex] = useState(0)
   const [formSent, setFormSent] = useState(false)
   const [mode, setMode] = useState(() => getSavedPreference('portfolio-mode', ['dark', 'light'], 'dark'))
   const [accent, setAccent] = useState(() => getSavedPreference('portfolio-accent', ACCENT_OPTIONS.map(({ id }) => id), 'pink'))
-  const roles = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
   const navItems = [
     { label: 'Home', id: 'home', icon: Sparkles },
     { label: 'About', id: 'about', icon: Monitor },
@@ -163,9 +325,72 @@ function App() {
   ]
 
   useEffect(() => {
-    const timer = window.setInterval(() => setRoleIndex((current) => (current + 1) % roles.length), 3000)
-    return () => window.clearInterval(timer)
-  }, [roles.length])
+    const root = document.documentElement
+    const updateVisibility = () => {
+      root.dataset.pageHidden = String(document.hidden)
+    }
+
+    updateVisibility()
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', updateVisibility)
+      delete root.dataset.pageHidden
+    }
+  }, [])
+
+  useEffect(() => {
+    const portrait = portraitMotionRef.current
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    if (!portrait || !finePointer.matches || reducedMotion.matches) return undefined
+
+    let frame = 0
+    let pointerX = 0
+    let pointerY = 0
+
+    function updateTilt(event) {
+      if (reducedMotion.matches) {
+        resetTilt()
+        return
+      }
+
+      pointerX = event.clientX
+      pointerY = event.clientY
+
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const bounds = portrait.getBoundingClientRect()
+        const x = (pointerX - bounds.left) / bounds.width - 0.5
+        const y = (pointerY - bounds.top) / bounds.height - 0.5
+        portrait.style.setProperty('--portrait-tilt-x', `${-y * 7}deg`)
+        portrait.style.setProperty('--portrait-tilt-y', `${x * 8}deg`)
+        portrait.style.setProperty('--portrait-shift-x', `${x * 3}px`)
+        portrait.style.setProperty('--portrait-shift-y', `${y * 3}px`)
+      })
+    }
+
+    function resetTilt() {
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+      portrait.style.setProperty('--portrait-tilt-x', '0deg')
+      portrait.style.setProperty('--portrait-tilt-y', '0deg')
+      portrait.style.setProperty('--portrait-shift-x', '0px')
+      portrait.style.setProperty('--portrait-shift-y', '0px')
+    }
+
+    portrait.addEventListener('pointermove', updateTilt, { passive: true })
+    portrait.addEventListener('pointerleave', resetTilt)
+
+    return () => {
+      portrait.removeEventListener('pointermove', updateTilt)
+      portrait.removeEventListener('pointerleave', resetTilt)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     const root = document.documentElement
@@ -191,6 +416,7 @@ function App() {
 
   return (
     <>
+      <NeonCursor />
       <AnimatedBackground />
       <a className="social-watermark" href={portfolio.instagramUrl} target="_blank" rel="noreferrer" aria-label="Visit Amanuel on Instagram, @amani_gebre">
         <Camera size={24} aria-hidden="true" />
@@ -236,12 +462,13 @@ function App() {
 
       <main>
         <section className="hero section-wrap" id="home">
+          <HomeBackground />
           <div className="hero-copy">
             <motion.div initial="hidden" animate="visible" variants={reveal}>
               <p className="availability"><span className="pulse-dot" /> OPEN TO OPPORTUNITIES <span className="availability-divider">/</span> ETHIOPIA</p>
               <h1>Hi, I’m<br /><span className="gradient-text">Amanuel Gebrie<br /></span></h1>
               <p className="hero-subheading"> Full-Stack Developer</p>
-              <div className="role-line"><span className="role-prefix">Currently exploring</span><AnimatePresence mode="wait"><motion.span key={roleIndex} className="role-current" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>{roles[roleIndex]}</motion.span></AnimatePresence><span className="role-cursor" /></div>
+              <div className="role-line"><span className="role-prefix">Currently exploring</span><RoleCycler /><span className="role-cursor" /></div>
               <p className="hero-intro">I build modern, responsive, and user-friendly web applications, transforming ideas into meaningful digital experiences.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a>
@@ -259,13 +486,24 @@ function App() {
           <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }}>
             <div className="visual-orbit orbit-outer" /><div className="visual-orbit orbit-inner" />
             <div className="visual-grid" />
-            <div className="portrait-card">
-              <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
-              <div className="portrait-art">
-                <img className="portrait-photo" src="/images/amanuel-profile.jpg" alt="Portrait of Amanuel Gebrie Tamir" />
-                <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
+            <div className="portrait-motion-shell" ref={portraitMotionRef}>
+              <div className="portrait-card">
+                <div className="portrait-top"><span>PROFILE / 001</span><span className="portrait-status"><i /> ONLINE</span></div>
+                <div className="portrait-art">
+                  <img
+                    className="portrait-photo"
+                    src="/images/amanuel-profile.jpg"
+                    alt="Portrait of Amanuel Gebrie Tamir"
+                    width="1254"
+                    height="1254"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                  <span className="portrait-caption">A CREATIVE<br />MIND AT WORK</span>
+                </div>
+                <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
               </div>
-              <div className="portrait-bottom"><span>AMANUEL GEBRIE TAMIR</span><span>9°35' N — 37°22' E</span></div>
             </div>
             <div className="float-chip chip-code"><Code2 size={15} /> <span>Building with purpose</span></div>
             <span className="visual-index">01 — 04</span>
@@ -292,24 +530,7 @@ function App() {
           </div>
         </section>
 
-        <section className="skills section-wrap section-block" id="skills">
-          <SectionHeading eyebrow="THE TOOLKIT" note="A growing set of tools for making ideas real.">What I work with<span className="heading-period">.</span></SectionHeading>
-          <div className="skills-grid">
-            {skillGroups.map((group, index) => {
-              const Icon = [Monitor, Braces, Database, Terminal][index]
-              return (
-                <motion.article className="skill-card" key={group.name} variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} transition={{ delay: index * 0.08 }}>
-                  <div className="skill-card-head"><span className="skill-icon"><Icon size={19} /></span><span className="skill-index">0{index + 1}</span></div>
-                  <h3>{group.name}</h3>
-                  <p>{group.description}</p>
-                  <ul>{group.skills.map((skill) => <li key={skill}><span className="skill-check"><Check size={11} /></span>{skill}</li>)}</ul>
-                  <div className="skill-card-glow" />
-                </motion.article>
-              )
-            })}
-          </div>
-          <p className="skills-footnote"><span /> Skills listed are part of my current toolkit — I’m always adding to it.</p>
-        </section>
+        <SkillsSection />
 
         <section className="projects section-wrap section-block" id="projects">
           <SectionHeading eyebrow="SELECTED WORK" note="Small details. Real-world thinking.">Things I’ve built<span className="heading-period">.</span></SectionHeading>
@@ -415,6 +636,7 @@ function App() {
         </div>
         <div className="footer-bottom section-wrap"><span>© {CURRENT_YEAR} {portfolio.name}. MADE WITH INTENTION.</span><span>DESIGNED & BUILT BY AMANUEL <span className="footer-spark">✳</span></span></div>
       </footer>
+      <PortfolioAssistant />
     </>
   )
 }

@@ -13,6 +13,16 @@ npm run dev
 
 Create a production build with `npm run build`.
 
+## Portfolio AI assistant
+
+The chat widget uses the Vercel Serverless Function in `api/chat.js` and Google's official `@google/genai` SDK. Vercel detects and deploys this function alongside the Vite site. Configure `GEMINI_API_KEY` and `GEMINI_MODEL` as server-side environment variables in Vercel; neither should use a `VITE_` prefix.
+
+The Vercel deployment serves the function at `/api/chat` by default. Vercel-hosted frontend requests use that same-origin path. To use the Vercel endpoint from the Render-hosted frontend, set `VITE_AI_API_URL` in Render's build environment to the full Vercel URL, for example `https://your-portfolio.vercel.app/api/chat`. Set `ALLOWED_ORIGINS` in Vercel to both comma-separated frontend origins, for example `https://your-portfolio.vercel.app,https://your-portfolio.onrender.com`; by default, Vercel deployment origins are allowed and other cross-origin sites are not. The API also limits each message to 1,200 characters, chat history to 12 messages, request bodies to 12 KB, provider requests to 8 seconds, and applies a best-effort per-instance rate limit of 12 requests per minute.
+
+In Vercel project settings, add `GEMINI_API_KEY` (from Google AI Studio) and `GEMINI_MODEL` (the Gemini model ID enabled for your API key), plus `ALLOWED_ORIGINS` with the deployed Vercel and Render frontend origins. Redeploy after setting these values. In Render's frontend build environment, set only `VITE_AI_API_URL` to the Vercel function URL; keep the Gemini key exclusively on the Vercel server.
+
+Run the API handler tests with `node --test api/chat.test.js`.
+
 ## Personalize
 
 - Update name, emails, phone, social links, project descriptions, and project technologies in `src/data/portfolio.js`.
