@@ -13,6 +13,14 @@ npm run dev
 
 Create a production build with `npm run build`.
 
+## Portfolio AI assistant
+
+The chat widget uses the Vercel Serverless Function in `api/chat.js`; Vercel detects and deploys this function alongside the Vite site. Add `OPENAI_API_KEY` as a server-side environment variable in Vercel (never as a `VITE_` variable). `OPENAI_MODEL` is optional and defaults to `gpt-4o-mini`.
+
+The Vercel deployment serves the function at `/api/chat` by default. To use that Vercel endpoint from the Render-hosted frontend, set `VITE_AI_API_URL` in Render's build environment to the full Vercel URL, for example `https://your-portfolio.vercel.app/api/chat`. Set `ALLOWED_ORIGINS` in Vercel to the comma-separated frontend origins that may call the function (for example, `https://your-render-service.onrender.com`); by default, Vercel deployment origins are allowed and other cross-origin sites are not. The API also limits each message to 1,200 characters, chat history to 12 messages, request bodies to 12 KB, provider requests to 8 seconds, and applies a best-effort per-instance rate limit of 12 requests per minute.
+
+Run the API handler tests with `node --test api/chat.test.js`.
+
 ## Personalize
 
 - Update name, emails, phone, social links, project descriptions, and project technologies in `src/data/portfolio.js`.

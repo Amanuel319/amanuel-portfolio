@@ -25,6 +25,7 @@ import { portfolio, skillGroups } from './data/portfolio'
 import AnimatedBackground from './components/AnimatedBackground'
 import HomeBackground from './components/HomeBackground'
 import NeonCursor from './components/NeonCursor'
+import PortfolioAssistant from './components/PortfolioAssistant'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const ROLES = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
@@ -635,6 +636,7 @@ function App() {
         </div>
         <div className="footer-bottom section-wrap"><span>© {CURRENT_YEAR} {portfolio.name}. MADE WITH INTENTION.</span><span>DESIGNED & BUILT BY AMANUEL <span className="footer-spark">✳</span></span></div>
       </footer>
+      <PortfolioAssistant />
     </>
   )
 }
