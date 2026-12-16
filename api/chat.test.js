@@ -168,12 +168,16 @@ describe('Vercel Gemini portfolio chat function', () => {
   it('returns a safe error when Gemini rejects a request', async () => {
     process.env.GEMINI_API_KEY = 'test-server-key'
     process.env.GEMINI_MODEL = 'gemini-test-model'
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      error: { code: 400, message: 'invalid test request' },
-    }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    let providerCalls = 0
+    globalThis.fetch = async () => {
+      providerCalls += 1
+      return new Response(JSON.stringify({
+        error: { code: 400, message: 'invalid test request' },
+      }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
     const response = createResponse()
 
     await handler({
@@ -184,5 +188,105 @@ describe('Vercel Gemini portfolio chat function', () => {
 
     assert.equal(response.statusCode, 502)
     assert.equal(response.payload.error, 'The assistant is temporarily unavailable. Please try again.')
+    assert.equal(providerCalls, 1)
+  })
+
+  it('does not retry API-key, permission, or invalid-model errors', async () => {
+    process.env.GEMINI_API_KEY = 'test-server-key'
+    process.env.GEMINI_MODEL = 'gemini-test-model'
+
+    for (const [status, address] of [[400, '198.51.100.28'], [403, '198.51.100.29'], [404, '198.51.100.30']]) {
+      let providerCalls = 0
+      globalThis.fetch = async () => {
+        providerCalls += 1
+        return new Response(JSON.stringify({
+          error: { code: status, message: 'Permanent Gemini request error' },
+        }), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      const response = createResponse()
+
+      await handler({
+        method: 'POST',
+        headers: { 'x-forwarded-for': address },
+        body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
+      }, response)
+
+      assert.equal(providerCalls, 1)
+      assert.equal(response.statusCode, 502)
+    }
+  })
+
+  it('retries a temporary Gemini 503 and returns the successful response', async () => {
+    process.env.GEMINI_API_KEY = 'test-server-key'
+    process.env.GEMINI_MODEL = 'gemini-test-model'
+    let providerCalls = 0
+    globalThis.fetch = async () => {
+      providerCalls += 1
+      if (providerCalls === 1) {
+        return new Response(JSON.stringify({
+          error: { code: 503, message: 'Service temporarily overloaded', status: 'UNAVAILABLE' },
+        }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({
+        candidates: [{
+          content: { role: 'model', parts: [{ text: 'Amanuel studies Software Engineering.' }] },
+          finishReason: 'STOP',
+        }],
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    const response = createResponse()
+
+    await handler({
+      method: 'POST',
+      headers: { 'x-forwarded-for': '198.51.100.26' },
+      body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
+    }, response)
+
+    assert.equal(providerCalls, 2)
+    assert.equal(response.statusCode, 200)
+    assert.equal(response.payload.reply, 'Amanuel studies Software Engineering.')
+  })
+
+  it('stops after two retries when Gemini keeps returning 503 and preserves the provider details in logs', async () => {
+    process.env.GEMINI_API_KEY = 'test-server-key'
+    process.env.GEMINI_MODEL = 'gemini-test-model'
+    let providerCalls = 0
+    const errors = []
+    const originalConsoleError = console.error
+    console.error = (...args) => errors.push(args)
+    globalThis.fetch = async () => {
+      providerCalls += 1
+      return new Response(JSON.stringify({
+        error: { code: 503, message: 'Service temporarily overloaded', status: 'UNAVAILABLE' },
+      }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    const response = createResponse()
+
+    try {
+      await handler({
+        method: 'POST',
+        headers: { 'x-forwarded-for': '198.51.100.27' },
+        body: { messages: [{ role: 'user', content: 'Who is Amanuel?' }] },
+      }, response)
+    } finally {
+      console.error = originalConsoleError
+    }
+
+    assert.equal(providerCalls, 3)
+    assert.equal(response.statusCode, 503)
+    assert.equal(response.payload.error, 'Gemini is temporarily busy. Please wait a moment and try again.')
+    assert.deepEqual(errors[0][1], { status: 503, details: 'Service temporarily overloaded' })
   })
 })
