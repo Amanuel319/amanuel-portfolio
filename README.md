@@ -23,13 +23,18 @@ In Vercel project settings, add `GEMINI_API_KEY` (from Google AI Studio) and `GE
 
 Run the API handler tests with `node --test api/chat.test.js`.
 
+## Contact form email
+
+The contact form submits directly to the Vercel function at `/api/contact`, which sends the message with Resend. In Vercel project settings, configure `RESEND_API_KEY` (server-side Resend API key), `CONTACT_TO` (`amanigebre5@gmail.com`), and `CONTACT_FROM` (a sender address verified with Resend). Keep all three out of frontend `VITE_` variables and redeploy after setting them. The endpoint validates and HTML-escapes form content, limits the request and field sizes, and applies a best-effort per-function-instance limit of five requests per client IP per ten minutes.
+
+Run the contact endpoint tests with `node --test api/contact.test.js`. The form sends over the site connection and does not open the visitor's email application.
+
 ## Personalize
 
 - Update name, emails, phone, social links, project descriptions, and project technologies in `src/data/portfolio.js`.
 - Add each project's `githubUrl` when source repositories are ready; deployed demos are already linked.
 - Add a CV file and set `cvUrl` in `src/data/portfolio.js` to enable the download buttons.
 - Replace `public/images/amanuel-profile.jpg` to update the hero portrait.
-- The contact form opens the visitor's email application addressed to both emails in `src/data/portfolio.js`.
 - Live project thumbnails are rendered by the external thum.io screenshot service from each project's `liveUrl`; custom previews remain as a fallback if a screenshot cannot load.
 - Appearance preferences are available in the centered navigation and persist for returning visitors.
 - Customize ambient motion in `src/components/AnimatedBackground.jsx`: add or remove entries in the `particles` array to change particle density and adjust each `duration` to change its float speed. Mouse interaction is limited to fine pointers.

@@ -310,6 +310,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .submit-button { width: 100%; margin-top: 3px; }
 .form-note, .form-feedback { margin: 12px 0 0; color: #777281; text-align: center; font-size: 9px; }
 .form-feedback { color: #a9e2bb; }
+.contact-form .form-feedback.form-feedback-error { color: #ff829b; }
+.form-spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: form-spin .7s linear infinite; }
+@keyframes form-spin { to { transform: rotate(360deg); } }
 
 .site-footer { border-top: 1px solid var(--line); background: rgba(12,11,16,.68); }
 .footer-main { min-height: 155px; padding-top: 33px; padding-bottom: 28px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: start; }
@@ -1409,6 +1412,7 @@ body::before {
 :root[data-mode="light"] .contact-form textarea { color: #302435; border-color: rgba(73, 42, 75, .2); }
 :root[data-mode="light"] .contact-form input::placeholder,
 :root[data-mode="light"] .contact-form textarea::placeholder { color: #938399; }
+:root[data-mode="light"] .contact-form .form-feedback.form-feedback-error { color: #a51d3b; }
 :root[data-mode="light"] .site-footer { border-color: rgba(73, 42, 75, .14); background: rgba(247, 243, 247, .88); }
 :root[data-mode="light"] .footer-nav a,
 :root[data-mode="light"] .back-top { color: #55475b; }

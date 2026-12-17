@@ -313,7 +313,9 @@ function getSavedPreference(key, allowedValues, fallback) {
 function App() {
   const portraitMotionRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [formSent, setFormSent] = useState(false)
+  const [isSubmittingContact, setIsSubmittingContact] = useState(false)
+  const [contactFeedback, setContactFeedback] = useState(null)
+  const contactRequestInProgress = useRef(false)
   const [mode, setMode] = useState(() => getSavedPreference('portfolio-mode', ['dark', 'light'], 'dark'))
   const [accent, setAccent] = useState(() => getSavedPreference('portfolio-accent', ACCENT_OPTIONS.map(({ id }) => id), 'pink'))
   const navItems = [
@@ -404,14 +406,59 @@ function App() {
     }
   }, [mode, accent])
 
-  function handleContactSubmit(event) {
+  async function handleContactSubmit(event) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const subject = encodeURIComponent(form.get('subject'))
-    const body = encodeURIComponent(`From: ${form.get('name')} (${form.get('email')})\n\n${form.get('message')}`)
-    window.location.href = `mailto:${portfolio.emails.join(',')}?subject=${subject}&body=${body}`
-    setFormSent(true)
-    event.currentTarget.reset()
+    if (contactRequestInProgress.current) return
+
+    const formElement = event.currentTarget
+    const formData = new FormData(formElement)
+    const values = Object.fromEntries(
+      ['name', 'email', 'subject', 'message'].map((field) => [field, String(formData.get(field) || '').trim()]),
+    )
+    const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
+
+    if (Object.values(values).some((value) => !value)) {
+      setContactFeedback({ type: 'error', message: 'Please complete all fields before sending your message.' })
+      return
+    }
+    if (!emailPattern.test(values.email)) {
+      setContactFeedback({ type: 'error', message: 'Please enter a valid email address.' })
+      return
+    }
+
+    contactRequestInProgress.current = true
+    setIsSubmittingContact(true)
+    setContactFeedback(null)
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+      let result
+      try {
+        result = await response.json()
+      } catch {
+        throw new Error('The contact service returned an unexpected response. Please try again.')
+      }
+
+      if (!response.ok) {
+        const message = typeof result?.error === 'string' ? result.error : 'Your message could not be sent. Please try again.'
+        throw new Error(message)
+      }
+
+      formElement.reset()
+      setContactFeedback({ type: 'success', message: 'Thanks — your message has been sent. I’ll be in touch soon.' })
+    } catch (error) {
+      const message = error instanceof TypeError
+        ? 'Unable to reach the contact service. Please try again later.'
+        : error.message
+      setContactFeedback({ type: 'error', message })
+    } finally {
+      contactRequestInProgress.current = false
+      setIsSubmittingContact(false)
+    }
   }
 
   return (
@@ -614,16 +661,22 @@ function App() {
           <form className="contact-form" onSubmit={handleContactSubmit}>
             <p className="form-topline">SEND A NOTE <span>01 — 04</span></p>
             <label htmlFor="contact-name">Your name</label>
-            <input id="contact-name" name="name" placeholder="How should I call you?" required />
+            <input id="contact-name" name="name" placeholder="How should I call you?" maxLength="100" required />
             <label htmlFor="contact-email">Email address</label>
-            <input id="contact-email" name="email" type="email" placeholder="you@example.com" required />
+            <input id="contact-email" name="email" type="email" maxLength="254" placeholder="you@example.com" required />
             <label htmlFor="contact-subject">Subject</label>
-            <input id="contact-subject" name="subject" placeholder="What’s on your mind?" required />
+            <input id="contact-subject" name="subject" placeholder="What’s on your mind?" maxLength="150" required />
             <label htmlFor="contact-message">Your message</label>
-            <textarea id="contact-message" name="message" rows="3" placeholder="Tell me a little about it..." required />
-            <button type="submit" className="button button-primary submit-button">Start a conversation <Send size={16} /></button>
-            {formSent && <p className="form-feedback" role="status">Your email app should open with your message ready to send.</p>}
-            <p className="form-note">This form opens your email app — no data is stored here.</p>
+            <textarea id="contact-message" name="message" rows="3" maxLength="5000" placeholder="Tell me a little about it..." required />
+            <button type="submit" className="button button-primary submit-button" disabled={isSubmittingContact}>
+              {isSubmittingContact ? <>Sending message <span className="form-spinner" aria-hidden="true" /></> : <>Send Message <Send size={16} /></>}
+            </button>
+            {contactFeedback && (
+              <p className={`form-feedback${contactFeedback.type === 'error' ? ' form-feedback-error' : ''}`} role={contactFeedback.type === 'error' ? 'alert' : 'status'}>
+                {contactFeedback.message}
+              </p>
+            )}
+            <p className="form-note">Your message is sent directly to my inbox — no email app needed.</p>
           </form>
         </section>
       </main>
