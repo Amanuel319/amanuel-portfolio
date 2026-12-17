@@ -25,7 +25,7 @@ Run the API handler tests with `node --test api/chat.test.js`.
 
 ## Contact form email
 
-The contact form submits directly to the Vercel function at `/api/contact`, which sends the message with Resend. In Vercel project settings, configure `RESEND_API_KEY` (server-side Resend API key), `CONTACT_TO` (`amanigebre5@gmail.com`), and `CONTACT_FROM` (a sender address verified with Resend). Keep all three out of frontend `VITE_` variables and redeploy after setting them. The endpoint validates and HTML-escapes form content, limits the request and field sizes, and applies a best-effort per-function-instance limit of five requests per client IP per ten minutes.
+The contact form submits directly to the Vercel function at `/api/contact`, which sends the message with Resend. In Vercel project settings, configure `RESEND_API_KEY` (server-side Resend API key), `CONTACT_TO` (`amanigebre5@gmail.com`), and `CONTACT_FROM` (a sender address verified with Resend). Keep all three out of frontend `VITE_` variables and redeploy after setting them. The endpoint validates and HTML-escapes form content, limits the request and field sizes, and applies a best-effort per-function-instance limit of five valid submissions per client IP per ten minutes. Requests without a verifiable client IP are not grouped under a shared proxy address.
 
 Run the contact endpoint tests with `node --test api/contact.test.js`. The form sends over the site connection and does not open the visitor's email application.
 
