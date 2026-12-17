@@ -8,6 +8,7 @@ const originalEnv = {
   CONTACT_FROM: process.env.CONTACT_FROM,
 }
 const originalFetch = globalThis.fetch
+const originalWarn = console.warn
 let ipSequence = 1
 
 function nextIp() {
@@ -32,8 +33,16 @@ function createResponse() {
   }
 }
 
-function createRequest(body, { method = 'POST', ip = nextIp(), contentType = 'application/json' } = {}) {
-  return { method, headers: { 'x-forwarded-for': ip, 'content-type': contentType }, body }
+function createRequest(body, {
+  method = 'POST',
+  ip = nextIp(),
+  socketRemoteAddress,
+  contentType = 'application/json',
+  headers = {},
+} = {}) {
+  const requestHeaders = { 'content-type': contentType, ...headers }
+  if (ip) requestHeaders['x-forwarded-for'] = ip
+  return { method, headers: requestHeaders, socket: { remoteAddress: socketRemoteAddress }, body }
 }
 
 function configureEmail() {
@@ -52,6 +61,7 @@ afterEach(() => {
     else process.env[key] = value
   }
   globalThis.fetch = originalFetch
+  console.warn = originalWarn
 })
 
 describe('Vercel contact email function', () => {
@@ -121,16 +131,55 @@ describe('Vercel contact email function', () => {
     assert.doesNotMatch(JSON.stringify(response.payload), /provider secret/)
   })
 
-  it('limits a client to five requests per rate window', async () => {
-    delete process.env.RESEND_API_KEY
+  it('allows five valid submissions and logs only the sixth as rate-limited', async () => {
+    configureEmail()
+    globalThis.fetch = async () => new Response('{}', { status: 200 })
+    const warnings = []
+    console.warn = (...args) => warnings.push(args)
     const ip = nextIp()
-    let response
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      response = createResponse()
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = createResponse()
       await handler(createRequest(validMessage(), { ip }), response)
+      assert.equal(response.statusCode, 200, `submission ${attempt + 1} should be accepted`)
     }
+
+    const response = createResponse()
+    await handler(createRequest(validMessage(), { ip, headers: { 'x-vercel-id': 'test-request-id' } }), response)
     assert.equal(response.statusCode, 429)
     assert.match(response.payload.error, /Too many requests/)
+    assert.equal(warnings.length, 1)
+    assert.equal(warnings[0][0], 'Contact rate limit exceeded.')
+    assert.equal(warnings[0][1].count, 5)
+    assert.equal(warnings[0][1].limit, 5)
+    assert.equal(warnings[0][1].scope, 'function-instance')
+    assert.equal(warnings[0][1].vercelRequestId, 'test-request-id')
+    assert.doesNotMatch(JSON.stringify(warnings[0][1]), new RegExp(ip))
+  })
+
+  it('does not count invalid input against the valid submission allowance', async () => {
+    configureEmail()
+    globalThis.fetch = async () => new Response('{}', { status: 200 })
+    const ip = nextIp()
+    const invalidResponse = createResponse()
+    await handler(createRequest(validMessage({ email: 'invalid' }), { ip }), invalidResponse)
+    assert.equal(invalidResponse.statusCode, 400)
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = createResponse()
+      await handler(createRequest(validMessage(), { ip }), response)
+      assert.equal(response.statusCode, 200)
+    }
+  })
+
+  it('does not group requests by a shared proxy socket address when client IP headers are absent', async () => {
+    configureEmail()
+    globalThis.fetch = async () => new Response('{}', { status: 200 })
+
+    for (let attempt = 0; attempt < 7; attempt += 1) {
+      const response = createResponse()
+      await handler(createRequest(validMessage(), { ip: null, socketRemoteAddress: '10.0.0.1' }), response)
+      assert.equal(response.statusCode, 200, `request ${attempt + 1} should not inherit another user's quota`)
+    }
   })
 
   it('rejects oversized messages and non-JSON requests', async () => {

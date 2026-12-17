@@ -1,33 +1,50 @@
+import { createHash } from 'node:crypto'
+import { isIP } from 'node:net'
+
 const MAX_BODY_BYTES = 8_000
 const MAX_REQUESTS = 5
 const RATE_WINDOW_MS = 10 * 60_000
 const RESEND_TIMEOUT_MS = 10_000
+// Vercel may reuse this module within one function instance; this is best-effort per-instance protection.
 const requestCounts = new Map()
 
 function getClientKey(req) {
-  const forwardedFor = req.headers?.['x-forwarded-for']
-  const address = Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor?.split(',')[0]
-  return address?.trim() || req.socket?.remoteAddress || 'unknown'
+  const headers = req.headers || {}
+  const candidates = [
+    headers['x-forwarded-for'],
+    headers['x-real-ip'],
+    req.ip,
+  ]
+
+  for (const candidate of candidates) {
+    const address = Array.isArray(candidate) ? candidate[0] : candidate
+    const firstAddress = typeof address === 'string' ? address.split(',')[0].trim() : ''
+    if (isIP(firstAddress)) return firstAddress
+  }
+  return null
 }
 
 function isRateLimited(req) {
-  const now = Date.now()
   const key = getClientKey(req)
-  const current = requestCounts.get(key)
-  if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
-    requestCounts.set(key, { startedAt: now, count: 1 })
-  } else if (current.count >= MAX_REQUESTS) {
-    return true
-  } else {
-    current.count += 1
-  }
+  if (!key) return { limited: false, key: null, count: 0 }
 
+  const now = Date.now()
   if (requestCounts.size > 10_000) {
     for (const [clientKey, entry] of requestCounts) {
       if (now - entry.startedAt >= RATE_WINDOW_MS) requestCounts.delete(clientKey)
     }
   }
-  return false
+
+  const current = requestCounts.get(key)
+  if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
+    requestCounts.set(key, { startedAt: now, count: 1 })
+    return { limited: false, key, count: 1 }
+  } else if (current.count >= MAX_REQUESTS) {
+    return { limited: true, key, count: current.count }
+  } else {
+    current.count += 1
+    return { limited: false, key, count: current.count }
+  }
 }
 
 function getRequestBody(req) {
@@ -102,10 +119,6 @@ export default async function handler(req, res) {
   if (contentType && !contentType.toLowerCase().includes('application/json')) {
     return res.status(415).json({ error: 'Content-Type must be application/json.' })
   }
-  if (isRateLimited(req)) {
-    return res.status(429).json({ error: 'Too many requests. Please try again in a few minutes.' })
-  }
-
   const parsed = getRequestBody(req)
   if (parsed.error) return res.status(400).json({ error: parsed.error })
   const validation = validateContact(parsed.body)
@@ -116,6 +129,20 @@ export default async function handler(req, res) {
     return res.status(503).json({
       error: 'The contact service is not configured. Set RESEND_API_KEY, CONTACT_TO, and CONTACT_FROM in Vercel.',
     })
+  }
+
+  const rateLimit = isRateLimited(req)
+  if (rateLimit.limited) {
+    const clientHash = createHash('sha256').update(rateLimit.key).digest('hex').slice(0, 12)
+    console.warn('Contact rate limit exceeded.', {
+      clientHash,
+      count: rateLimit.count,
+      limit: MAX_REQUESTS,
+      windowMs: RATE_WINDOW_MS,
+      vercelRequestId: req.headers?.['x-vercel-id'] || undefined,
+      scope: 'function-instance',
+    })
+    return res.status(429).json({ error: 'Too many requests. Please try again in a few minutes.' })
   }
 
   const { name, email, subject, message } = validation.values
