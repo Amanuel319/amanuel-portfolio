@@ -757,6 +757,12 @@ body::before {
   .home-background__particle:nth-child(n + 10) { display: none; }
   .home-background__dataflow { stroke-width: 2.4; }
 }
+@media (max-width: 650px) {
+  main .hero{
+    width:100%;
+    padding:20px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .home-background__glow,
   .home-background__floor,
