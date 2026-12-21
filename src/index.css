@@ -1035,8 +1035,8 @@ body::before {
 }
 
 @media (max-width: 650px) {
-  .section-wrap, .hero { width: calc(100% - 40px); }
-    .hero section-wraper {
+
+  .hero section-wraper {
     position: relative;
     width: 100%;
     min-height: 100svh;
