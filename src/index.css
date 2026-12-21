@@ -1036,6 +1036,9 @@ body::before {
 
 @media (max-width: 650px) {
   .section-wrap, .hero { width: calc(100% - 40px); }
+  .home-background{
+    width:100%;
+  }
   .site-header {
     top: 10px;
     height: 48px;
@@ -2280,84 +2283,6 @@ main, .site-footer { position: relative; z-index: 1; }
   #skills .skill-card:focus-within::before { animation: none !important; }
 }
 
-
-/* MOBILE HOMEPAGE BACKGROUND FIX */
-@media (max-width: 650px) {
-  :root:has(.home-background) .animated-background {
-    display: none !important;
-  }
-
-  :root:has(.home-background) body {
-    background:
-      radial-gradient(ellipse at 68% 42%, rgba(3, 104, 139, .20), transparent 49%),
-      linear-gradient(112deg, #061321 0%, #071a2a 52%, #061321 100%);
-  }
-
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .home-background {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    left: 0;
-    transform: none;
-    overflow: hidden;
-  }
-
-  .home-background__network {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    left: 0;
-    opacity: .76;
-  }
-
-  .home-background__floor {
-    inset-inline: -38%;
-    inset-block-end: -25%;
-    height: 105%;
-  }
-
-  .home-background__glow,
-  .home-background__shade {
-    position: absolute;
-    inset: 0;
-  }
-
-  .hero-copy,
-  .hero-visual,
-  .scroll-cue {
-    position: relative;
-    z-index: 2;
-  }
-
-  .home-background__particles {
-    overflow: hidden;
-  }
-}
-
-@media (max-width: 400px) {
-  .home-background__floor {
-    inset-inline: -45%;
-    inset-block-end: -22%;
-    height: 100%;
-  }
-
-  .home-background__network {
-    width: 100%;
-    max-width: 100%;
-    left: 0;
-  }
-}
 
 
 
