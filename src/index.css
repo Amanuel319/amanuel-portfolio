@@ -1036,23 +1036,7 @@ body::before {
 
 @media (max-width: 650px) {
 
-  .hero section-wraper {
-    position: relative;
-    width: 100%;
-    min-height: 100svh;
-    overflow: hidden;
-  }
-
-  .home-background{
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
+  .section-wrap, .hero { width: calc(100% - 40px); }
   .site-header {
     top: 10px;
     height: 48px;
