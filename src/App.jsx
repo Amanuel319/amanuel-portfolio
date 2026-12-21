@@ -28,7 +28,7 @@ import NeonCursor from './components/NeonCursor'
 import PortfolioAssistant from './components/PortfolioAssistant'
 
 const CURRENT_YEAR = new Date().getFullYear()
-const ROLES = ['Full-Stack Developer', 'Frontend Developer', 'Digital Problem Solver']
+const ROLES = ['Full-Stack Developer', 'Graphics Designer ', 'Digital Problem Solver']
 
 const reveal = {
   hidden: { opacity: 0, y: 24 },
