@@ -7,7 +7,7 @@ export const portfolio = {
   instagramUrl: 'https://www.instagram.com/amani_gebre/',
   telegramUrl: 'https://t.me/abel1616',
   twitterUrl: 'https://x.com/AmaniGebre',
-  cvUrl: null,
+  cvUrl: 'https://docs.google.com/document/d/e/2PACX-1vR15RxtrMIk3UZmKbbRBLBlJ08eqdtGBUBZ8SmP-7QsqZ9-RjnyGVaa8r3417OGG6ADWS0MMh_vUiSh/pub',
   projects: [
     {
       name: 'Heaven Cafe Management System',
@@ -15,16 +15,16 @@ export const portfolio = {
       description: 'A full-stack cafe management app designed to bring the everyday operations of a cafe into one clear, easy-to-use workspace.',
       technologies: ['React', 'Node.js', 'Express', 'PostgreSQL'],
       previewType: 'cafe',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/full-stack-cafe-management-.git',
       liveUrl: 'https://full-stack-cafe-management.vercel.app/',
     },
     {
-      name: 'Netflix Clone',
+      name: 'Netflix in react',
       type: 'FRONTEND EXPERIENCE',
       description: 'A streaming-inspired discovery experience for browsing trending movies, popular titles, and genre-based collections.',
       technologies: ['React', 'Vite', 'CSS', 'TMDB API'],
       previewType: 'stream',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/netflix-vite.git',
       liveUrl: 'https://netflix-vite-iuzb.vercel.app/',
     },
     {
@@ -33,7 +33,7 @@ export const portfolio = {
       description: 'A movie search experience for finding films and browsing movie details.',
       technologies: ['React', 'JavaScript', 'CSS'],
       previewType: 'search',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/React-Movie-App.git',
       liveUrl: 'https://amanmoviesearchapp.vercel.app',
     },
     {
@@ -42,7 +42,7 @@ export const portfolio = {
       description: 'A React-built shopping interface inspired by a familiar online marketplace.',
       technologies: ['React', 'JavaScript', 'CSS'],
       previewType: 'store',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/Amazon-clone-in-vite.git',
       liveUrl: 'https://clone-project-2faf2.web.app/',
     },
     {
@@ -51,7 +51,7 @@ export const portfolio = {
       description: 'A modern Apple-inspired web experience.',
       technologies: ['React', 'JavaScript', 'CSS'],
       previewType: 'product',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/apple.com.git',
       liveUrl: 'https://applecom-beryl.vercel.app/',
     },
     {
@@ -60,7 +60,7 @@ export const portfolio = {
       description: 'A React implementation of an Apple-inspired product website.',
       technologies: ['React', 'Vite', 'CSS'],
       previewType: 'product',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Amanuel319/react-apple.com.git',
       liveUrl: 'https://react-apple-com-v.vercel.app/',
     },
   ],
